@@ -7,7 +7,7 @@ sidebar_position: 6
 This document provides a detailed overview of **miRNA and isomiR identification and classification** within the pipeline. Starting from pre-processed sequencing libraries, the workflow identifies canonical miRNAs and their variants (isomiRs) through a series of structured steps. The purpose of this document is to give users a clear understanding of **each stage of the annotation process and the criteria used to classify different variant types**.
 
 The annotation workflow can be summarized in the following main stages:
-1. **miRNA database download and preparation** – Download and prepare mature and precursor miRNA reference databases (miRBase, sRNAanno, PmiREN).
+1. **miRNA database retrieval and preparation** – Retrieve and prepare mature and precursor miRNA reference databases (miRBase, sRNAanno, PmiREN).
 2. **sRNA sequence alignment to miRNA databases** – Align sRNA sequences to mature and precursor miRNA databases.  
 3. **Precursor-based classification** – Assign sequences as canonical miRNAs, templated isomiRs, or non-templated isomiRs.  
 4. **Non-templated isomiR filtering** – Remove non-templated isomiRs that map to unrelated genomic regions.  
@@ -15,19 +15,32 @@ The annotation workflow can be summarized in the following main stages:
 6. **Abundance filtering** – Retain only high-confidence isomiRs based on RPM or Relative Abundance.  
 7. **DEA integration** – Annotate sequences found to be differentially expressed according to their classification.
 
-## miRNA database download and preparation
+## miRNA database retrieval and preparation
 
-The first step of the annotation workflow focuses on **acquiring and preparing reference data for miRNAs**. The pipeline draws from well-established databases, including **miRBase, PmiREN, and sRNAanno**. **miRBase** provides curated miRNA sequences from a wide range of species, covering both animals and plants, while **PmiREN** and **sRNAanno** focus specifically on plant miRNAs. Each database offers collections of both mature and precursor (hairpin) sequences along with species-specific identifiers, which are essential for accurate and consistent annotation. Users can control **which databases to include** in the analysis and **the order of preference** using the `--databases` option (e.g., `--databases 'mirbase,pmiren'`). This ensures that the pipeline uses reference data from the most appropriate sources according to the user’s specifications.
+The first step of the annotation workflow focuses on **acquiring and preparing reference data for miRNAs**. The pipeline draws from well-established databases, including **miRBase**, **PmiREN**, and **sRNAanno**. **miRBase** provides miRNA sequences from a wide range of species, covering both animals and plants, while **PmiREN** and **sRNAanno** focus specifically on plant miRNAs. Each database offers collections of both mature and precursor (hairpin) sequences along with species-specific identifiers, which are essential for accurate and consistent annotation. Users can control **which databases to include** in the analysis and **the order of preference** using the `--databases` option (e.g., `--databases 'mirbase,pmiren'`).
 
-The preparation process includes:
+Annotation is performed using **a single reference database per species**, selected according to the user-specified order of preference. For example, with `--databases 'mirbase,srnaanno,pmiren'`, the pipeline first checks whether both mature and precursor miRNA sequences for the target species are available in miRBase. If not, it proceeds to sRNAanno, and finally to PmiREN. Databases without the required reference sequences for the target species are skipped automatically. This assignment is applied consistently to all datasets corresponding to the same species within a given execution.
 
-1. **Database download** – The pipeline first downloads the databases specified by the user via the `--databases` option, ensuring that only the selected resources are retrieved.  
-2. **Species identifier standardization** – To avoid inconsistencies across databases, species identifiers are standardized. For example, if one database lists a species as "idk" and another as "kdi", one identifier is chosen and all sequences in the databases are updated to match it. This ensures consistent species naming across all reference data.  
-3. **Output generation** – The processed reference sequences are saved as FASTA files for each database and for each miRNA type (mature and precursor).
-4. **Database assignment for species-specific data** – During the workflow, the data corresponding to each species are assigned to a database based on whether the species is present in the selected databases and according to the user-specified order of preference.
+Since these databases have been developed independently, the species identifiers used to annotate miRNA sequences are not necessarily consistent across them. To ensure compatibility between reference databases, miRdeX-nf implements a **database harmonization process** that standardizes species identifiers across miRBase, PmiREN, and sRNAanno. For example, if one database represents a species using the identifier "idk" and another uses "kdi", a common identifier is assigned to that species and all corresponding sequences are updated accordingly. The harmonization process produces standardized FASTA files for each database, separately storing mature and precursor miRNA sequences, together with a mapping between species names and their standardized identifiers.
+
+The retrieval and preparation of reference databases depend on the `--databases_mode` parameter, which supports two modes: `latest` and `stable`.
+
+### Latest mode
+
+In `latest` mode, the original reference databases specified by the user via the `--databases` option are downloaded and harmonized by the pipeline at the time of execution. This mode allows users to work with the most recent versions of the selected reference databases.
 
 :::warning
-If you run the pipeline multiple times using different sets of databases, species identifiers may not be consistent across executions. This is because the generation of identifiers depends on the specific databases selected for each run.
+When using the `latest` mode, species identifiers may not be consistent across executions if different combinations of databases are selected. Furthermore, updates to the original databases or temporary server outages may affect database retrieval and the resulting annotation.
+:::
+
+### Stable mode
+
+In `stable` mode, the pipeline retrieves a previously harmonized and versioned set of reference databases archived in Zenodo. The specific database set release is selected using the `--databases_set_version` parameter.
+
+This mode avoids repeating the harmonization process during execution and ensures consistent reference database content and species identifiers across runs using the same database set version, independently of subsequent updates to the original databases.
+
+:::info
+The `stable` mode is used by default and is recommended when reproducibility is a priority.
 :::
 
 ## sRNA sequence alignment to miRNA databases
@@ -97,9 +110,9 @@ In practice, sequences are considered valid isomiRs and then classified only if 
 
 After variant classification, the pipeline applies **abundance filtering** to retain only **high-confidence isomiRs**. This step is essential to exclude sequences likely arising from sequencing noise or technical artifacts. The filtering procedure evaluates isomiRs based on **one of these metrics**:
 
-- **Reads Per Million (RPM)** – Absolute expression normalized to sequencing depth. This threshold filters out sequences with very low read counts.
+- **Reads Per Million (RPM)** (`--min_rpm_filt`) – Absolute expression normalized to sequencing depth. This threshold filters out sequences with very low read counts.
 
-- **Relative abundance** – Proportion of the isomiR’s RPM relative to the RPM of its canonical miRNA within the same sample. This metric filters sequences that contribute minimally to the canonical miRNA population, helping remove potential sequencing errors even when the absolute read count is high.
+- **Relative abundance** (`--min_relative_abundance_filt`) – Proportion of the isomiR’s RPM relative to the RPM of its canonical miRNA within the same sample. This metric filters sequences that contribute minimally to the canonical miRNA population, helping remove potential sequencing errors even when the absolute read count is high.
  
 Both thresholds can be configured to apply **across a minimum number of samples** (`min_samples_filt`, default: 2), ensuring that only consistently expressed isomiRs are considered for downstream analyses. Once an isomiR passes the filter in at least this minimum number of libraries, it is considered valid across all libraries for that species, under the assumption that a sequence observed as real in one library is unlikely to be a sequencing artifact in other libraries.
 

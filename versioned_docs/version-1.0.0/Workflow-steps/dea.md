@@ -1277,3 +1277,127 @@ In this example, we demonstrate how to configure an LRT to evaluate whether the 
     </tbody>
   </table>
 </div>
+
+
+### Handling Batch Effects
+
+In many experiments, technical or biological factors unrelated to the experimental conditions—such as sequencing run, library preparation batch, lab technician, or sample source—can introduce systematic differences in the measured expression values. These unwanted variations are collectively referred to as **batch effects**. If not accounted for, batch effects can obscure true biological signals, create false positives or negatives, and lead to incorrect conclusions. Correcting for batch effects ensures that observed differential expression truly reflects the factor(s) of interest rather than technical or confounding variability.
+
+In the pipeline, batch effects can be modeled by including covariates in the design formula. Users simply add columns representing the batch or other confounding variables to the metadata table, and include them in the `Design` formula. DESeq2 then accounts for these variables when estimating expression changes, effectively removing unwanted variability.
+
+The following example demonstrates how to incorporate a `Batch` variable into the design formula to correct for batch effects while testing for differential expression between treatments:
+
+- **Design formula**: `~ Batch + Treatment`  
+- **Test type**: Wald  
+- **Baseline**: Treatment = None  
+
+#### Metadata Table Example
+
+<div class="long-table-container">
+  <table class="long-table">
+    <thead>
+      <tr>
+        <th>Group</th>
+        <th>Species</th>
+        <th>Project</th>
+        <th>Run</th>
+        <th>Treatment</th>
+        <th>Replicate</th>
+        <th>Level</th>
+        <th>Time</th>
+        <th>Cultivar</th>
+        <th>Tissue</th>
+        <th>Stage</th>
+        <th>Genotype</th>
+        <th>Batch</th>
+        <th>Test</th>
+        <th>Design</th>
+        <th>DesignRef</th>
+        <th>DesignRed</th>
+        <th>Contrast</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample1</td>
+        <td>cold</td>
+        <td>1</td>
+        <td>L.0</td>
+        <td>12h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>1</td>
+        <td>Wald</td>
+        <td><code>~ Batch + Treatment</code></td>
+        <td><code>Treatment(None)</code></td>
+        <td>DR.0</td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample2</td>
+        <td>cold</td>
+        <td>2</td>
+        <td>L.0</td>
+        <td>12h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>2</td>
+        <td>Wald</td>
+        <td><code>~ Batch + Treatment</code></td>
+        <td><code>Treatment(None)</code></td>
+        <td>DR.0</td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample3</td>
+        <td>None</td>
+        <td>1</td>
+        <td>L.0</td>
+        <td>0h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>1</td>
+        <td>Wald</td>
+        <td><code>~ Batch + Treatment</code></td>
+        <td><code>Treatment(None)</code></td>
+        <td>DR.0</td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample4</td>
+        <td>None</td>
+        <td>2</td>
+        <td>L.0</td>
+        <td>0h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>2</td>
+        <td>Wald</td>
+        <td><code>~ Batch + Treatment</code></td>
+        <td><code>Treatment(None)</code></td>
+        <td>DR.0</td>
+        <td>CT.0</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -77,3 +77,14 @@ sidebar_position: 6
 
 ### [Singularity](https://pubmed.ncbi.nlm.nih.gov/28494014/)
 > Kurtzer GM, Sochat V, Bauer MW. Singularity: Scientific containers for mobility of compute. PLoS One. 2017 May 11;12(5):e0177459. doi: 10.1371/journal.pone.0177459. PMID: 28494014; PMCID: PMC5426675.
+
+## Reference databases
+
+### [miRBase](https://pubmed.ncbi.nlm.nih.gov/30423142/)
+> Kozomara A, Birgaoanu M, Griffiths-Jones S. miRBase: from microRNA sequences to function. Nucleic Acids Res. 2019;47(D1):D155-D162. doi: 10.1093/nar/gky1141.
+
+### [PmiREN](https://pubmed.ncbi.nlm.nih.gov/42988739/)
+> Zhang C, Zhao J, Yu X, Wang Q, Zhao A, Ren Y, Yang Y, Wei H, Ma Y, Xu KW, Li L, Guo Z, Yang X. PmiREN3.0: a multi-omics integrated and AI-assisted encyclopedia for plant microRNA research. Nucleic Acids Res. 2026 Nov 6. doi: 10.1093/nar/gkag1133. PMID: 42988739.
+
+### [sRNAanno](https://pubmed.ncbi.nlm.nih.gov/33642576/)
+> sRNAanno—a database repository of uniformly annotated small RNAs in plants. Hortic Res. 2021. doi: 10.1038/s41438-021-00480-8.

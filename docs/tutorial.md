@@ -521,7 +521,7 @@ This tells the pipeline:
 If instead you want miRdeX-nf to download the sequencing data automatically from the SRA, the samplesheet for this tutorial contains a single row, pointing to the accession list file where all six run IDs are listed:
 ```
 Id,File,Metadata,Genome,Group
-PRJNA439162,01-Input_data/03-Accession_lists/Solanum_lycopersicum/PRJNA439162/sly_PRJNA439162.txt,01-Input_data/01-Metadata/Solanum_lycopersicum/PRJNA439162/sly_m_PRJNA439162.tsv,01-Input_data/06-Genomes/Solanum_lycopersicum/GCF_036512215.1_SLMr2.1_genomic.fna,
+PRJNA439162,/your_path/01-Input_data/03-Accession_lists/Solanum_lycopersicum/PRJNA439162/sly_PRJNA439162.txt,/your_path/01-Input_data/01-Metadata/Solanum_lycopersicum/PRJNA439162/sly_m_PRJNA439162.tsv,/your_path/01-Input_data/06-Genomes/Solanum_lycopersicum/GCF_036512215.1_SLMr2.1_genomic.fna,
 ```
 
 This tells the pipeline:
@@ -539,7 +539,7 @@ SRR6866907,/your_path/01-Input_data/02-Libraries/Solanum_lycopersicum/PRJNA43916
 SRR6872534,/your_path/01-Input_data/02-Libraries/Solanum_lycopersicum/PRJNA439162/SRR6872534.fastq.gz,/your_path/01-Input_data/01-Metadata/Solanum_lycopersicum/PRJNA439162/sly_m_PRJNA439162.tsv,/your_path/01-Input_data/06-Genomes/Solanum_lycopersicum/GCF_036512215.1_SLMr2.1_genomic.fna,
 SRR6872536,/your_path/01-Input_data/02-Libraries/Solanum_lycopersicum/PRJNA439162/SRR6872536.fastq.gz,/your_path/01-Input_data/01-Metadata/Solanum_lycopersicum/PRJNA439162/sly_m_PRJNA439162.tsv,/your_path/01-Input_data/06-Genomes/Solanum_lycopersicum/GCF_036512215.1_SLMr2.1_genomic.fna,
 SRR6872537,/your_path/01-Input_data/02-Libraries/Solanum_lycopersicum/PRJNA439162/SRR6872537.fastq.gz,/your_path/01-Input_data/01-Metadata/Solanum_lycopersicum/PRJNA439162/sly_m_PRJNA439162.tsv,/your_path/01-Input_data/06-Genomes/Solanum_lycopersicum/GCF_036512215.1_SLMr2.1_genomic.fna,
-PRJNA291520,01-Input_data/03-Accession_lists/Arabidopsis_thaliana/PRJNA291520/ath_PRJNA291520.txt,01-Input_data/01-Metadata/Arabidopsis_thaliana/PRJNA291520/ath_m_PRJNA291520.tsv,01-Input_data/06-Genomes/Arabidopsis_thaliana/TAIR10.fasta,
+PRJNA291520,/your_path/01-Input_data/03-Accession_lists/Arabidopsis_thaliana/PRJNA291520/ath_PRJNA291520.txt,/your_path/01-Input_data/01-Metadata/Arabidopsis_thaliana/PRJNA291520/ath_m_PRJNA291520.tsv,/your_path/01-Input_data/06-Genomes/Arabidopsis_thaliana/TAIR10.fasta,
 ```
 In this mixed setup, miRdeX-nf would analyze the six tomato FASTQ libraries of this tutorial, while simultaneously downloading and processing all SRA runs listed for the Arabidopsis project PRJNA291520. Each row is handled independently: FASTQ files are read directly, SRA runs are downloaded on the fly, and all results are stored in an organized way under the output directory.
 
@@ -561,7 +561,7 @@ Below is the script tailored for this tutorial. Save it as `run_mirdex.sh` in `0
 #!/bin/bash
 
 nextflow run antoglz/miRdeX-nf -r 1.0.0 \
-    --input ../01-Input_data/04-Samplesheets/samplesheet_isomirs.csv \
+    --input ../01-Input_data/04-Samplesheets/samplesheet.csv \
     --outdir ../02-Output \
     --email your_email@example.com \
     --filt_db ../01-Input_data/05-Databases/rRNA/plant_rRNA_rnacentral.fasta \
@@ -570,8 +570,11 @@ nextflow run antoglz/miRdeX-nf -r 1.0.0 \
     --min_relative_abundance_filt 0.01 \
     -profile docker
 ```
+:::info
+This tutorial uses the `latest` database mode. Therefore, annotation results may vary if the original reference databases are updated. For reproducible analyses using a fixed database release, use the `stable` mode together with `--databases_set_version`.
+:::
 
-You can **run it** simply with:
+You can **run it** from the `00-Execution/` directory simply with:
 
 ```
 bash run_mirdex.sh
@@ -605,7 +608,7 @@ module load nextflow
 
 # Run the pipeline
 nextflow run antoglz/miRdeX-nf -r 1.0.0 \
-    --input ../01-Input_data/04-Samplesheets/samplesheet_isomirs.csv \
+    --input ../01-Input_data/04-Samplesheets/samplesheet.csv \
     --outdir ../02-Output \
     --email your_email@example.com \
     --filt_db ../01-Input_data/05-Databases/rRNA/plant_rRNA_rnacentral.fasta \
@@ -635,11 +638,11 @@ As soon as the pipeline starts, Nextflow prints a brief header and then continuo
 
 
 ```
-user@host:~/your_path/00-Pipeline$ bash run_mirdex.sh 
+user@host:~/your_path/00-Execution$ bash run_mirdex.sh 
 
  N E X T F L O W   ~  version 26.04.0
 
-Launching `miRdeX-nf/main.nf` [agitated_kilby] DSL2 - revision: 702a37db68
+Launching `https://github.com/antoglz/miRdeX-nf` [agitated_kilby] DSL2 - revision: 702a37db68
 
 
 --------------------------------------------------------------
@@ -654,21 +657,22 @@ Launching `miRdeX-nf/main.nf` [agitated_kilby] DSL2 - revision: 702a37db68
 
 
 Input/output options
-  input          : /your_path/01-Input/04-Samplesheets/samplesheet.csv
+  input          : /your_path/01-Input_data/04-Samplesheets/samplesheet.csv
   outdir         : /your_path/02-Output
 
 Filtering options
-  filt_db        : /your_path/01-Input/05-Databases/rnacentral_viridiplantae_rRNA_29_05_2025.fasta
+  filt_db        : /your_path/01-Input_data/05-Databases/rRNA/plant_rRNA_rnacentral.fasta
 
 Annotation options
-  reuse_dbs      : false
+  databases      : mirbase,srnaanno,pmiren
+  databases_mode : latest
 
 Core Nextflow options
   runName        : agitated_kilby
   containerEngine: docker
-  launchDir      : /your_path/00-Pipeline
-  workDir        : /your_path/00-Pipeline/work
-  projectDir     : /your_path/00-Pipeline/miRdeX-nf
+  launchDir      : /your_path/00-Execution
+  workDir        : /your_path/00-Execution/work
+  projectDir     : /home/user/.nextflow/assets/antoglz/miRdeX-nf
   userName       : user
   profile        : docker
   configFiles    : 
@@ -739,11 +743,11 @@ This gives you a quick, high-level snapshot of the workflow: which steps have co
 When all tasks finish successfully, Nextflow prints a final summary with the total runtime and a list of completed processes.
 
 ```
-user@host:~/your_path/00-Pipeline$ bash run_mirdex.sh 
+user@host:~/your_path/00-Execution$ bash run_mirdex.sh 
 
  N E X T F L O W   ~  version 26.04.0
 
-Launching `miRdeX-nf/main.nf` [agitated_kilby] DSL2 - revision: 702a37db68
+Launching `https://github.com/antoglz/miRdeX-nf` [agitated_kilby] DSL2 - revision: 702a37db68
 
 
 --------------------------------------------------------------
@@ -758,21 +762,22 @@ Launching `miRdeX-nf/main.nf` [agitated_kilby] DSL2 - revision: 702a37db68
 
 
 Input/output options
-  input          : /your_path/01-Input/04-Samplesheets/samplesheet.csv
+  input          : /your_path/01-Input_data/04-Samplesheets/samplesheet.csv
   outdir         : /your_path/02-Output
 
 Filtering options
-  filt_db        : /your_path/01-Input/05-Databases/rnacentral_viridiplantae_rRNA_29_05_2025.fasta
+  filt_db        : /your_path/01-Input_data/05-Databases/rRNA/plant_rRNA_rnacentral.fasta
 
 Annotation options
-  reuse_dbs      : false
+  databases      : mirbase,srnaanno,pmiren
+  databases_mode : latest
 
 Core Nextflow options
   runName        : agitated_kilby
   containerEngine: docker
-  launchDir      : /your_path/00-Pipeline
-  workDir        : /your_path/00-Pipeline/work
-  projectDir     : /your_path/00-Pipeline/miRdeX-nf
+  launchDir      : /your_path/00-Execution
+  workDir        : /your_path/00-Execution/work
+  projectDir     : /home/user/.nextflow/assets/antoglz/miRdeX-nf
   userName       : user
   profile        : docker
   configFiles    : 
@@ -858,13 +863,14 @@ For a typical run like the one in this example, you will find:
   
   miRNA and isomiR annotation results, linking statistically significant sequences to known miRNAs, precursors, and families, and classifying potential isomiRs. This is where expression changes turn into biological entities you can interpret.
 
-- `08-Global_matrices/`
-  Summary matrices that condense miRNA family behavior across all analysis groups. These are especially useful when you start thinking in terms of families and global patterns rather than individual sequences.
-
 - `09-Workflow_report/`
   Pipeline-level reports and logs generated by Nextflow and miRdeX-nf. If you want to audit what happened during the run (resource usage, which groups passed validation, etc.), this is the place to look.
 
 In the next sections of the tutorial, we will pick a few of these outputs and use them to answer the original biological question about tomato and TOMV. For a complete, step-by-step description of every directory and file shown here—including intermediate outputs, file formats, and additional examples—refer to the dedicated **Output** page in the documentation.
+
+:::info
+The `08-Global_matrices/` directory is not generated in this tutorial because the `--global_matrix` parameter was not enabled. These matrices are particularly useful when integrating differential expression results across multiple studies or experimental conditions to explore global patterns of miRNA family behavior.
+:::
 
 ## Exploring the biological results
 

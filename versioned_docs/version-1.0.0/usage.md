@@ -124,7 +124,7 @@ DEA in this pipeline is performed with **DESeq2**, which models count data using
 
 During **exploratory analysis**, the pipeline evaluates sample relationships and variance patterns before formal testing. **Principal Component Analysis (PCA)** is applied to variance-stabilized data, and an optional clustering significance test compares intra-condition and inter-condition distances using a **Mann–Whitney–Wilcoxon (MWW)** test. The threshold for this test is set with `--ea_p_value` (default: 0.05). When this parameter is specified, the result of the MWW test is used to **filter analysis groups**: only those where samples cluster tightly within conditions and show clear separation between conditions are retained for downstream steps, while groups failing this criterion are excluded.
 
-In the **statistical testing** phase, DESeq2 identifies sequences with significant differential expression between experimental conditions. Significance is defined by `--dea_alpha` (default: `0.05`), which sets the adjusted p-value cutoff and is also used by DESeq2 for independent filtering. Effect size constraints are introduced with `--log2fc_threshold` (default: 0), modifying the Wald test null hypothesis so that only sequences with an absolute log2FC above this threshold can be significant. All significance and effect size thresholds are applied within DESeq2’s `results()` function, ensuring consistency between reported p-values, adjusted p-values, and and the specified significance criteria.
+In the **statistical testing** phase, DESeq2 identifies sequences with significant differential expression between experimental conditions. Significance is defined by `--dea_alpha` (default: `0.05`), which sets the adjusted p-value cutoff and is also used by DESeq2 for independent filtering. Effect size constraints are introduced with `--log2fc_threshold` (default: 0), modifying the Wald test null hypothesis so that only sequences with an absolute log2FC above this threshold can be significant. All significance and effect size thresholds are applied within DESeq2’s `results()` function, ensuring consistency between reported p-values, adjusted p-values, and the specified significance criteria.
 
 :::warning
 Filtering analysis groups at the exploratory stage based on the MWW test (`--ea_p_value`) is generally not recommended. This can lead to the loss of biologically meaningful results, as excluded groups will not proceed to any subsequent steps in the pipeline. A safer approach is to run the full workflow on all groups and review clustering performance afterwards, allowing filtering decisions to be made with both exploratory and downstream results in hand.
@@ -134,21 +134,22 @@ Filtering analysis groups at the exploratory stage based on the MWW test (`--ea_
 Setting a `--log2fc_threshold` makes the statistical test more conservative by modifying the null hypothesis itself, rather than applying a fold-change filter after testing. This means only features with an absolute log2FC above the specified value are considered significant during hypothesis testing, which typically results in fewer detected features but with stronger effect sizes.
 :::
 
+
 ### miRNA/isomiR annotation options
 
-The **miRNA/isomiR annotation** stage identifies known miRNAs and their isomiR variants by aligning sequences against curated small RNA reference databases.
+The **miRNA/isomiR annotation** stage identifies known miRNAs and their isomiR variants by aligning sequences against small RNA reference databases.
 
-The pipeline supports three curated reference databases — **miRBase**, **sRNAanno**, and **PmiREN** — which can be listed in order of preference via the `--databases` parameter. Annotation is performed using a single database per species, determined by the first database in the user-specified list that contains miRNA and precursor sequences for that species. For example, with `--databases 'mirbase,srnaanno,pmiren'`, the pipeline will first download the databases, adjust species identifiers in the downloaded files to ensure compatibility, and then check whether the species in the dataset is present in miRBase. If not, it will proceed to sRNAanno, and finally to PmiREN. This database selection applies consistently to all datasets of the same species in the run. When `--reuse_dbs` is enabled, any previously downloaded and preprocessed databases in the output directory are reused instead of being downloaded again, reducing runtime in repeated analyses. Databases without entries for the target species are skipped automatically.
+The pipeline supports three reference databases — **miRBase**, **sRNAanno**, and **PmiREN** — which can be listed in order of preference via the `--databases` parameter. Annotation is performed using a single database per species, determined by the first database in the user-specified list that contains miRNA and precursor sequences for that species. For example, with `--databases 'mirbase,srnaanno,pmiren'`, the pipeline first checks whether the species in the dataset is present in miRBase. If not, it proceeds to sRNAanno, and finally to PmiREN. This database selection applies consistently to all datasets of the same species in the run. Databases without entries for the target species are skipped automatically.
+
+The retrieval and preparation of reference databases are controlled by the `--databases_mode` parameter, which supports two modes: `latest` and `stable`. In `latest` mode, the original reference databases are downloaded at the time of execution and harmonized by the pipeline. For each database, two FASTA files are generated: one containing mature miRNA sequences and another containing precursor sequences. During this process, species identifiers are harmonized across the different databases, ensuring that the same species is represented by a consistent identifier in all three resources. However, this mode depends on the availability and current state of the original database resources. Consequently, temporary server outages or updates to the original databases may affect database retrieval and the resulting annotation.
+
+Alternatively, `stable` mode retrieves a previously harmonized and versioned database set archived in Zenodo. The specific release is selected using the `--databases_set_version` parameter. Since harmonization has already been performed, this mode avoids repeating the process during execution and ensures that the same reference database content can be retrieved across different pipeline runs. The `stable` mode is recommended when reproducibility is a priority, as it allows analyses to use a predefined reference database release independently of subsequent updates to the original resources.
 
 Once the appropriate database is selected, sequences are first **aligned to it using BLAST to identify known miRNAs and their isomiR variants**. They are then classified after alignment according to `--mirna_classes`, which defines the types of miRNA-related sequences to be retained in the analysis (e.g., canonical miRNAs, 5′- or 3′-templated isomiRs, non-templated variants). By default, all supported classes are included.
 
 The classification stage then applies post-alignment tolerance thresholds: `--substitutions` defines the maximum number of internal mismatches allowed; `--five_add` and `--three_add` limit the number of non-templated nucleotides added at the 5′ and 3′ ends, respectively; and `--ends_modification` caps the total number of modifications across both ends. For sequences classified as **non-templated isomiRs**, an additional genomic alignment step is performed with Bowtie to check whether they could originate from other genomic regions. This Bowtie run uses a default strict `-v 0` setting, which can be modified with `--bowtie_nti_ext_args` to adjust stringency.
 
 The annotation stage also includes **abundance-based filtering of isomiRs** (reference/canonical miRNAs are never filtered). Filters can be applied either to RPM values (`--min_rpm_filt`) or to the abundance of isomiRs relative to their associated canonical miRNA (`--min_relative_abundance_filt`). Each of these thresholds must be met in a minimum number of samples, set via `--min_samples_filt`. In the case of relative abundance filtering, isomiRs without a detected canonical counterpart in the same sample (orphan isomiRs) are automatically discarded.
-
-:::tip
-If you plan to run the pipeline multiple times with `--reuse_dbs` but prefer to keep the downloaded and preprocessed databases outside the outdir of the first execution, you can move them to another directory and reference their new paths using `--mirbase`, `--srnaanno`, and `--pmiren`. In this case, you must also provide the `species_ids.csv` file generated in the initial run via `--species_ids`. **The pipeline will not work with databases that have not been generated by this pipeline**, as differences in identifier formats or preprocessing steps would cause execution problems.
-:::
 
 ### Global patterns of DE miRNAs options
 
@@ -165,7 +166,7 @@ The pipeline can be launched in different execution modes depending on the type 
 Runs the complete workflow, starting from raw sequencing libraries (FASTQ or SRA accessions), performing preprocessing, quantification, differential expression analysis, and annotation.
 
 ```shell
-nextflow run main.nf \
+nextflow run antoglz/miRdeX-nf -r 1.0.0 \
     --input samplesheet.csv \
     --outdir Output_directory/ \
     -profile docker
@@ -175,7 +176,7 @@ nextflow run main.nf \
 Runs trimming, validation, and quality control steps, producing cleaned FASTQ files and MultiQC reports but skipping quantification and downstream analysis.
 
 ```shell
-nextflow run main.nf \
+nextflow run antoglz/miRdeX-nf -r 1.0.0 \
     --input samplesheet.csv \
     --outdir Output_directory/ \
     --only_preprocessing \
@@ -186,7 +187,7 @@ nextflow run main.nf \
 
 Performs preprocessing and quantification, generating count matrices and a new samplesheet that can be reused in future runs starting from the counts.
 ```shell
-nextflow run main.nf \
+nextflow run antoglz/miRdeX-nf -r 1.0.0 \
     --input samplesheet.csv \
     --outdir Output_directory/ \
     --only_preprocessing_and_counts \
@@ -197,7 +198,7 @@ nextflow run main.nf \
 
 Skips preprocessing and quantification entirely, starting directly from precomputed raw count matrices to perform differential expression analysis and annotation.
 ```shell
-nextflow run main.nf \
+nextflow run antoglz/miRdeX-nf -r 1.0.0 \
     --input samplesheet.csv \
     --outdir Output_directory/ \
     --from_counts \
@@ -209,7 +210,7 @@ nextflow run main.nf \
 The pipeline can be launched on ARM-based hardware, such as Apple Silicon Macs or ARM servers, by combining the `docker` and `arm` profiles. This enables the use of ARM-compatible containers and applies the necessary overrides to ensure compatibility with amd64 images when required.
 
 ```shell
-nextflow run main.nf \
+nextflow run antoglz/miRdeX-nf -r 1.0.0 \
     --input samplesheet.csv \
     --outdir Output_directory/ \
     -profile docker,arm
@@ -230,9 +231,9 @@ Profiles define environment-specific settings, such as execution platform, conta
 
 Example:
 ```shell
-nextflow run main.nf -profile singularity
+nextflow run antoglz/miRdeX-nf -r 1.0.0 -profile singularity
 ```
-Executes the pipeline using the singularity profile for containerized execution.
+Executes miRdeX-nf version 1.0.0 using the singularity profile for containerized execution.
 
 ### -resume
 The `-resume` option allows Nextflow to continue a previous execution by reusing cached results. Steps that have already been successfully completed with the same inputs will not be re-run, saving time and resources. Both the file names and their contents must be identical for the cache to be valid.

@@ -22,7 +22,7 @@ Define where the pipeline should find input data and save output data.
         <td>
           <FAIcon icon="fa-solid fa-terminal" />&nbsp;<code>--input</code>
         </td>
-        <td>Path to comma-separated file containing information about the samples.</td>
+        <td>Path to comma-separated file containing information about the samples in the experiment.</td>
         <td>
           <span class="badge required">Required</span>
           <div><strong>Type:</strong> <code>string</code></div>
@@ -37,7 +37,7 @@ Define where the pipeline should find input data and save output data.
         <td>
           <span class="badge required">Required</span>
           <div><strong>Type:</strong> <code>string</code></div>
-          <div><strong>Pattern:</strong> <code>^\S+\.csv$</code></div>
+          <div><strong>Format:</strong> Directory path</div>
         </td>
       </tr>
       <tr>
@@ -81,7 +81,7 @@ Options that define the starting point and scope of the pipeline execution. Thes
         <div class="scroll-row"><FAIcon icon="fa-solid fa-scissors" />&nbsp;<code>--only_preprocessing_and_counts</code></div>
       </td>
       <td>
-        Runs preprocessing and also generates count matrices per analysis group. Additionally, produces a samplesheet to resume from this point using <code>--from_counts</code>.
+        Runs preprocessing and quantification steps to generate count matrices, skipping differential expression analysis (DEA) and miRNA annotation.
       </td>
       <td>
         <div><strong>Type:</strong> <code>boolean</code></div>
@@ -99,6 +99,41 @@ Options that define the starting point and scope of the pipeline execution. Thes
   </tbody>
 </table>
 
+
+
+## <FAIcon icon="fa-solid fa-search" className="fa-1x" /> FastQC/MultiQC options
+
+Options to customize FastQC and MultiQC behavior.
+
+<table class="base-table param-table">
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Description</th>
+      <th>Info</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <div class="scroll-row"><FAIcon icon="fa-solid fa-plus" />&nbsp;<code>--extra_fastqc_args</code></div>
+      </td>
+      <td>Extra options to customize FastQC execution.</td>
+      <td>
+        <div><strong>Type:</strong> <code>string</code></div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <div class="scroll-row"><FAIcon icon="fa-solid fa-plus" />&nbsp;<code>--extra_multiqc_args</code></div>
+      </td>
+      <td>Extra options to customize MultiQC report generation.</td>
+      <td>
+        <div><strong>Type:</strong> <code>string</code></div>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 
 ## <FAIcon icon="fa-solid fa-scissors" className="fa-1x" /> Trimming options
@@ -130,6 +165,7 @@ Options to adjust read trimming criteria.
       <td>Minimum read length.</td>
       <td>
         <div><strong>Type:</strong> <code>integer</code></div>
+        <div><strong>Default:</strong> <code>20</code></div>
       </td>
     </tr>
     <tr>
@@ -139,6 +175,7 @@ Options to adjust read trimming criteria.
       <td>Maximum read length.</td>
       <td>
         <div><strong>Type:</strong> <code>integer</code></div>
+        <div><strong>Default:</strong> <code>25</code></div>
       </td>
     </tr>
     <tr>
@@ -174,6 +211,7 @@ Options to define criteria for validating sequencing libraries and experimental 
       <td>Minimum read depth required for a sequencing library to be considered valid.</td>
       <td>
         <div><strong>Type:</strong> <code>integer</code></div>
+        <div><strong>Default:</strong> <code>500000</code></div>
       </td>
     </tr>
     <tr>
@@ -183,6 +221,7 @@ Options to define criteria for validating sequencing libraries and experimental 
       <td>Minimum number of biological replicates needed to validate a comparison (e.g., control vs treated).</td>
       <td>
         <div><strong>Type:</strong> <code>integer</code></div>
+        <div><strong>Default:</strong> <code>2</code></div>
       </td>
     </tr>
   </tbody>
@@ -260,6 +299,7 @@ Parameters related to the quantification of sequencing reads and filtering based
       <td>Minimum number of counts required for a sequence to be considered.</td>
       <td>
         <div><strong>Type:</strong> <code>integer</code></div>
+        <div><strong>Default:</strong> <code>5</code></div>
       </td>
     </tr>
     <tr>
@@ -269,13 +309,14 @@ Parameters related to the quantification of sequencing reads and filtering based
       <td>Minimum number of samples in which the sequence must meet the min_counts threshold to avoid being filtered out.</td>
       <td>
         <div><strong>Type:</strong> <code>integer</code></div>
+        <div><strong>Default:</strong> <code>3</code></div>
       </td>
     </tr>
     <tr>
       <td>
         <div class="scroll-row"><FAIcon icon="fa-solid fa-sd-card" />&nbsp;<code>--counts_not_memory</code></div>
       </td>
-      <td>Indicates whether the SQLite database used to generate the count matrices should not be loaded into memory. This will result in higher memory usage but better performance.</td>
+      <td>Indicates whether the SQLite database used to generate the count matrices should not be loaded into memory. This can reduce memory consumption at the cost of performance.</td>
       <td>
         <div><strong>Type:</strong> <code>boolean</code></div>
       </td>
@@ -284,7 +325,7 @@ Parameters related to the quantification of sequencing reads and filtering based
       <td>
         <FAIcon icon="fa-solid fa-table" />&nbsp;<code>--calculate_rpm</code>
       </td>
-      <td>Indicates whether to calculate reads per million (RPM).</td>
+      <td>Calculate normalized Reads Per Million (RPM) count tables in addition to raw counts.</td>
       <td>
         <div><strong>Type:</strong> <code>boolean</code></div>
       </td>
@@ -313,6 +354,7 @@ Options related to exploratory analysis (EA) and subsequent differential express
       <td>P-value threshold for Mann–Whitney–Wilcoxon tests used to assess whether sample groups are spatially separated in PCA.</td>
       <td>
         <div><strong>Type:</strong> <code>number</code></div>
+        <div><strong>Default:</strong> <code>0.05</code></div>
       </td>
     </tr>
     <tr>
@@ -322,7 +364,7 @@ Options related to exploratory analysis (EA) and subsequent differential express
       <td>Significance level (alpha) used for determining statistical significance in DEA.</td>
       <td>
         <div><strong>Type:</strong> <code>number</code></div>
-
+        <div><strong>Default:</strong> <code>0.05</code></div>
       </td>
     </tr>
     <tr>
@@ -332,6 +374,7 @@ Options related to exploratory analysis (EA) and subsequent differential express
       <td>A non-negative value that specifies a log2FC threshold.</td>
       <td>
         <div><strong>Type:</strong> <code>number</code></div>
+        <div><strong>Default:</strong> <code>0</code></div>
       </td>
     </tr>
   </tbody>
@@ -339,7 +382,7 @@ Options related to exploratory analysis (EA) and subsequent differential express
 
 ## <FAIcon icon="fa-solid fa-magnifying-glass" className="fa-1x" /> miRNA/isomiR annotation options
 
-Options for miRNA annotation of differentially expressed sequences through curated databases and specific criteria.
+Options for miRNA annotation of differentially expressed sequences through curated databases and specific sequence-matching criteria.
 
 <table class="base-table param-table">
   <thead>
@@ -354,10 +397,32 @@ Options for miRNA annotation of differentially expressed sequences through curat
       <td>
         <FAIcon icon="fa-solid fa-database" />&nbsp;<code>--databases</code>
       </td>
-      <td>Comma-separated string indicating the databases to use for miRNA identification and their order of preference.</td>
+      <td>Comma-separated string indicating the databases to use for miRNA identification and their order of preference. The search proceeds sequentially through the listed databases until the species is found. Allowed databases are miRBase, sRNAanno, and/or PmiREN.</td>
       <td>
         <div><strong>Type:</strong> <code>string</code></div>
+        <div class="scroll-row"><strong>Default:</strong> <code>mirbase,pmiren,srnaanno</code></div>
         <div class="scroll-row"><strong>Pattern:</strong> <code>^[A-Za-z0-9_]+(,[A-Za-z0-9_]+)*$</code></div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <FAIcon icon="fa-solid fa-database" />&nbsp;<code>--databases_mode</code>
+      </td>
+      <td>Mode used to obtain the reference databases. <code>stable</code> uses pre-harmonized reference databases downloaded from Zenodo, whereas <code>latest</code> retrieves and harmonizes the original databases.</td>
+      <td>
+        <div><strong>Type:</strong> <code>string</code></div>
+        <div><strong>Default:</strong> <code>stable</code></div>
+        <div><strong>Allowed values:</strong> <code>stable</code>, <code>latest</code></div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <FAIcon icon="fa-solid fa-code-branch" />&nbsp;<code>--databases_set_version</code>
+      </td>
+      <td>Version of the stable reference database dataset to use. This parameter is only relevant when <code>--databases_mode</code> is set to <code>stable</code>.</td>
+      <td>
+        <div><strong>Type:</strong> <code>string</code> or <code>number</code></div>
+        <div><strong>Default:</strong> <code>1.0</code></div>
       </td>
     </tr>
     <tr>
@@ -367,6 +432,7 @@ Options for miRNA annotation of differentially expressed sequences through curat
       <td>Comma-separated string specifying which miRNA classes or variants will be considered during the annotation process.</td>
       <td>
         <div><strong>Type:</strong> <code>string</code></div>
+        <div class="scroll-row"><strong>Default:</strong> <code>ref_miRNA,iso_5p,iso_3p,iso_add3p,iso_add5p,iso_snv_seed,iso_snv_central_offset,iso_snv_central,iso_snv_central_supp,iso_snv,Mixed,Mixed_shift,Undefined</code></div>
       </td>
     </tr>
     <tr>
@@ -376,6 +442,7 @@ Options for miRNA annotation of differentially expressed sequences through curat
       <td>Maximum number of allowed internal substitutions (not at sequence ends).</td>
       <td>
         <div><strong>Type:</strong> <code>integer</code></div>
+        <div><strong>Default:</strong> <code>1</code></div>
       </td>
     </tr>
     <tr>
@@ -385,6 +452,7 @@ Options for miRNA annotation of differentially expressed sequences through curat
       <td>Maximum number of non-templated nucleotides allowed at the 5′ end.</td>
       <td>
         <div><strong>Type:</strong> <code>integer</code></div>
+        <div><strong>Default:</strong> <code>0</code></div>
       </td>
     </tr>
     <tr>
@@ -394,15 +462,65 @@ Options for miRNA annotation of differentially expressed sequences through curat
       <td>Maximum number of non-templated nucleotides allowed at the 3′ end.</td>
       <td>
         <div><strong>Type:</strong> <code>integer</code></div>
-
+        <div><strong>Default:</strong> <code>3</code></div>
       </td>
     </tr>
+    <tr>
+      <td>
+        <FAIcon icon="fa-solid fa-forward-step" />&nbsp;<code>--ends_modification</code>
+      </td>
+      <td>Maximum total allowed modifications (substitutions) across both ends (5′ + 3′).</td>
+      <td>
+        <div><strong>Type:</strong> <code>integer</code></div>
+        <div><strong>Default:</strong> <code>4</code></div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <div class="scroll-row"><FAIcon icon="fa-solid fa-plus" />&nbsp;<code>--bowtie_nti_ext_args</code></div>
+      </td>
+      <td>Additional parameters to pass to Bowtie to remove sequences identified as non-templated isomiRs that are found in other regions of the genome.</td>
+      <td>
+        <div><strong>Type:</strong> <code>string</code></div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <FAIcon icon="fa-solid fa-table" />&nbsp;<code>--min_rpm_filt</code>
+      </td>
+      <td>Minimum Reads per million (RPM) required for a sequence to be retained for the annotation step.</td>
+      <td>
+        <div><strong>Type:</strong> <code>number</code></div>
+        <div><strong>Default:</strong> <code>0</code></div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <div class="scroll-row"><FAIcon icon="fa-solid fa-percent" />&nbsp;<code>--min_relative_abundance_filt</code></div>
+      </td>
+      <td>Minimum relative abundance required for an isomiR to be retained.</td>
+      <td>
+        <div><strong>Type:</strong> <code>number</code></div>
+        <div><strong>Default:</strong> <code>0.01</code></div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <FAIcon icon="fa-solid fa-copy" />&nbsp;<code>--min_samples_filt</code>
+      </td>
+      <td>Minimum number of samples in which a given sequence must reach the <code>min_rpm_filt</code> or <code>min_relative_abundance_filt</code> threshold to be considered a valid isomiR.</td>
+      <td>
+        <div><strong>Type:</strong> <code>integer</code></div>
+        <div><strong>Default:</strong> <code>2</code></div>
+      </td>
+    </tr>
+
   </tbody>
 </table>
 
-## <FAIcon icon="fa-solid fa-globe" className="fa-1x" /> Global patterns of DE miRNAs options
+## <FAIcon icon="fa-solid fa-globe" className="fa-1x" /> Global analysis options
 
-Options for generating global summary matrices that capture the behavior of differentially expressed miRNA families across all experimental conditions.
+Options related to the global analysis of the results obtained at the different steps of the pipeline.
 
 <table class="base-table param-table">
   <thead>
@@ -430,6 +548,7 @@ Options for generating global summary matrices that capture the behavior of diff
       <td>
         <div><strong>Type:</strong> <code>string</code></div>
         <div class="scroll-row"><strong>Pattern:</strong> <code>^[A-Za-z0-9_]+(,[A-Za-z0-9_]+)*$</code></div>
+        <div class="scroll-row"><strong>Default:</strong> <code>Species,Treatment,Level,Time,Cultivar,Tissue,Stage,Genotype</code></div>
       </td>
     </tr>
   </tbody>

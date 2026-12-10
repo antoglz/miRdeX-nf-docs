@@ -18,10 +18,10 @@ const config = {
     v4: true,
   },
 
-  url: 'https://ncrna-lab.github.io',
+  url: 'https://antoglz.github.io',
   baseUrl: baseUrl,
 
-  organizationName: 'ncRNA-lab',
+  organizationName: 'antoglz',
   projectName: 'miRdeX-nf-docs',
 
   trailingSlash: false,
@@ -44,7 +44,7 @@ const config = {
           sidebarPath: './sidebars.js',
 
           editUrl:
-            'https://github.com/ncRNA-lab/miRdeX-nf-docs/edit/main/',
+            'https://github.com/antoglz/miRdeX-nf-docs/edit/main/',
 
           versions: {
             current: {
@@ -123,7 +123,7 @@ const config = {
             position: 'right',
           },
           {
-            href: 'https://github.com/ncRNA-lab/miRdeX-nf',
+            href: 'https://github.com/antoglz/miRdeX-nf',
             position: 'right',
             className: 'header-github-link',
             'aria-label': 'GitHub repository',
@@ -182,7 +182,7 @@ const config = {
             title: 'More',
             items: [
               {
-                html: `<a href="https://github.com/ncRNA-lab/miRdeX-nf" target="_blank" rel="noopener noreferrer" style="display:flex; align-items:center; gap:8px">
+                html: `<a href="https://github.com/antoglz/miRdeX-nf" target="_blank" rel="noopener noreferrer" style="display:flex; align-items:center; gap:8px">
                         GitHub <img src="${baseUrl}img/GitHub_Invertocat_White.svg" alt="GitHub" height="16" />
                       </a>`,
               },

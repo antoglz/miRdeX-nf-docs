@@ -1118,7 +1118,7 @@ File description:
 - `pipeline_report_<TIMESTAMP>.html` — HTML summary report of the pipeline run, including execution status, run name, command line, execution duration, pipeline configuration, and Nextflow version information.
 - `mirdex_versions_<TIMESTAMP>.yml` — Exact software versions used for all tools in the run.
 - `mirdex_summary_<TIMESTAMP>.tsv` — A tab-delimited table that consolidates metadata, processing status, and biological results for every library and analysis group processed in the pipeline. It acts as a central diagnostic and tracking file, allowing the user to follow each library through all computational stages and link these to biological outcomes. The table is organized so that each row corresponds to a single library, with some columns containing analysis group–level metrics. Columns:
-  
+
   **Metadata**
 
   1. `sample` — Sample identifier, corresponding to the `Run` column in the input metadata.
@@ -1134,77 +1134,92 @@ File description:
   **Preprocessing and validation**
 
   7. `trimming` — Trimming status: `Trimmed` if processed by fastp, or `Discarded` if removed due to failing quality or length thresholds.
-  8. `depth_validity` — Sequencing depth validity check: `valid` if the library meets the minimum read depth threshold, `not-valid` otherwise.
-  9. `replicates_validity` — Replicate validity check for the analysis group: `valid` if the sample group and its comparison partner both meet the minimum allowed number of replicates; `not-valid` otherwise. For example, if comparing groups with 2 and 3 replicates when the minimum is 3, both are marked `not-valid`.
-  10. `num_valid_samples` — Number of libraries in the analysis group that pass both the depth and replicate validity checks.
-  11. `num_notvalid_samples` — Number of libraries in the analysis group that fail either the depth or replicate validity check.
+  8. `depth` — Total number of reads in the library at the validation stage.
+  9. `depth_validity` — Sequencing depth validity check: `valid` if the library meets the minimum read depth threshold, `not-valid` otherwise.
+  10. `replicates_validity` — Replicate validity check for the analysis group: `valid` if the sample group and its comparison partner both meet the minimum allowed number of replicates; `not-valid` otherwise. For example, if comparing groups with 2 and 3 replicates when the minimum is 3, both are marked `not-valid`.
+  11. `num_valid_samples` — Number of libraries in the analysis group that pass both the depth and replicate validity checks.
+  12. `num_notvalid_samples` — Number of libraries in the analysis group that fail either the depth or replicate validity check.
+
+  **Filtering**
+
+  13. `filtering_db_total` — Total number of reads processed during database filtering.
+  14. `filtering_db_only_align` — Number and percentage of reads that aligned to the filtering database.
+  15. `filtering_db_failed` — Number and percentage of reads that failed to align to the filtering database.
 
   **Quantification**
 
-  12. `quantification` — `PASS` if the library’s sequences were successfully quantified, `FAIL` otherwise.
+  16. `quantification` — Quantification status (`quantified` if the library’s sequences were successfully quantified).
 
   **Exploratory analysis (PCA)**
 
-  13. `PC1` — Percentage of variance explained by principal component PC1 in the PCA performed on the analysis group.
-  14. `PC2` — Percentage of variance explained by principal component PC2 in the PCA performed on the analysis group.
-  15. `PC3` — Percentage of variance explained by principal component PC3 in the PCA performed on the analysis group.
-  16. `PC4` — Percentage of variance explained by principal component PC4 in the PCA performed on the analysis group.
-  17. `PC5` — Percentage of variance explained by principal component PC5 in the PCA performed on the analysis group.
-  18. `PC6` — Percentage of variance explained by principal component PC6 in the PCA performed on the analysis group.
-  19. `p-value(mww)` — P-value from the Mann–Whitney–Wilcoxon test assessing whether within-group Euclidean distances in PCA space differ significantly from between-group distances.
+  17. `pc1` — Percentage of variance explained by principal component PC1 in the PCA performed on the analysis group.
+  18. `pc2` — Percentage of variance explained by principal component PC2 in the PCA performed on the analysis group.
+  19. `pc3` — Percentage of variance explained by principal component PC3 in the PCA performed on the analysis group.
+  20. `pc4` — Percentage of variance explained by principal component PC4 in the PCA performed on the analysis group.
+  21. `pc5` — Percentage of variance explained by principal component PC5 in the PCA performed on the analysis group.
+  22. `pc6` — Percentage of variance explained by principal component PC6 in the PCA performed on the analysis group.
+  23. `p-value(mww)` — P-value from the Mann–Whitney–Wilcoxon test assessing whether within-group Euclidean distances in PCA space differ significantly from between-group distances.
 
   **Differential expression analysis (DEA)**
 
-  20. `comparison_id` — Identifier for the DEA results table generated by DESeq2 for this analysis group.
-  21. `test` — DEA statistical test used in DESeq2 (`wald` or `LRT`).
-  22. `padj<alpha` — Number of sequences significantly differentially expressed (adjusted p-value < alpha threshold) in the DEA.
-  23. `total` — Total number of sequences tested in the DEA.
-  24. `coefficient` — Coefficient name returned by DESeq2 for the comparison.
-  25. `contrast` — Numerical contrast applied during DEA when that option is enabled.
-  26. `contrast_coefficient` — Coefficient value returned or used by DESeq2 when running a numerical contrast.
+  24. `comparison_id` — Identifier for the DEA results table generated by DESeq2 for this analysis group.
+  25. `test` — DEA statistical test used in DESeq2 (`Wald` or `LRT`).
+  26. `padj<alpha` — Number of sequences significantly differentially expressed (adjusted p-value < alpha threshold) in the DEA.
+  27. `total` — Total number of sequences tested in the DEA.
+  28. `coefficient` — Coefficient name returned by DESeq2 for the comparison.
+  29. `contrast` — Numerical contrast applied during DEA when that option is enabled.
+  30. `contrast_coefficient` — Coefficient value returned or used by DESeq2 when running a numerical contrast.
 
   **miRNA annotation and isomiR classification**
 
-  27. `species_db` — `PASS` if the species for this analysis group is present in the miRNA reference database used for annotation, `REJECT` otherwise.
-  28. `database` — miRNA/isomiR reference database used (`miRBase`, `sRNAanno`, or `PmiREN`).
-  29. `num_pot_isomirs` — Total number of potential miRNAs and isomiRs identified.
-  30. `num_isomirs` — Number of potential isomiRs among the total candidates.
-  31. `ref_miRNA` — Number of potential canonical miRNAs identified.
-  32. `iso_5p` — Number of potential **templated** 5′ isomiRs (sequence shift at the 5′ end matching the reference genome).
-  33. `iso_3p` — Number of potential **templated** 3′ isomiRs (sequence shift at the 3′ end matching the reference genome).
-  34. `iso_add5p` — Number of potential **non-templated** 5′ addition isomiRs (extra nucleotides at the 5′ end not present in the reference genome).
-  35. `iso_add3p` — Number of potential **non-templated** 3′ addition isomiRs (extra nucleotides at the 3′ end not present in the reference genome).
-  36. `iso_snv_seed` — Number of potential seed-region SNV isomiRs.
-  37. `iso_snv_central` — Number of potential central-region SNV isomiRs.
-  38. `iso_snv_central_offset` — Number of potential central-offset SNV isomiRs.
-  39. `iso_snv_central_supp` — Number of potential central-supplementary SNV isomiRs.
-  40. `mixed` — Number of potential mixed-type isomiRs.
-  41. `mixed_shift` — Number of potential mixed-shift isomiRs.
-  42. `undefined` — Number of potential isomiRs with undefined classification.
-  43. `num_isomirs_filt` — Number of potential isomiRs among the total candidates after filtering.
-  44. `ref_miRNA_filt` — Number of potential canonical miRNAs identified after filtering.
-  45. `iso_5p_filt` — Number of potential **templated** 5′ isomiRs (sequence shift at the 5′ end matching the reference genome) after filtering.
-  46. `iso_3p_filt` — Number of potential **templated** 3′ isomiRs (sequence shift at the 3′ end matching the reference genome) after filtering.
-  47. `iso_add5p_filt` — Number of potential **non-templated** 5′ addition isomiRs (extra nucleotides at the 5′ end not present in the reference genome) after filtering.
-  48. `iso_add3p_filt` — Number of potential **non-templated** 3′ addition isomiRs (extra nucleotides at the 3′ end not present in the reference genome) after filtering.
-  49. `iso_snv_seed_filt` — Number of potential seed-region SNV isomiRs after filtering.
-  50. `iso_snv_central_filt` — Number of potential central-region SNV isomiRs after filtering.
-  51. `iso_snv_central_offset_filt` — Number of potential central-offset SNV isomiRs after filtering.
-  52. `iso_snv_central_supp_filt` — Number of potential central-supplementary SNV isomiRs after filtering.
-  53. `mixed_filt` — Number of potential mixed-type isomiRs after filtering.
-  54. `mixed_shift_filt` — Number of potential mixed-shift isomiRs after filtering.
-  55. `undefined_filt` — Number of potential isomiRs with undefined classification after filtering.
+  31. `species_db` — `PASS` if a selected reference database contains both mature and precursor miRNA sequences for the species, `REJECT` otherwise.
+  32. `database` — miRNA/isomiR reference database used (`mirbase`, `srnaanno`, or `pmiren`).
+  33. `databases_mode` — Database retrieval mode used for annotation (`latest` or `stable`).
+  34. `databases_set_version` — Version of the harmonized database set retrieved from Zenodo when using `stable` mode, or `latest` when using `latest` mode.
+  35. `database_version` — Version of the original reference database used for annotation.
+  36. `num_pot_isomirs` — Total number of potential miRNAs and isomiRs identified.
+  37. `num_isomirs` — Number of potential isomiRs among the total candidates.
+  38. `ref_miRNA` — Number of potential canonical miRNAs identified.
+  39. `iso_5p` — Number of potential **templated** 5′ isomiRs (sequence shift at the 5′ end matching the reference genome).
+  40. `iso_3p` — Number of potential **templated** 3′ isomiRs (sequence shift at the 3′ end matching the reference genome).
+  41. `iso_add5p` — Number of potential **non-templated** 5′ addition isomiRs (extra nucleotides at the 5′ end not present in the reference genome).
+  42. `iso_add3p` — Number of potential **non-templated** 3′ addition isomiRs (extra nucleotides at the 3′ end not present in the reference genome).
+  43. `iso_snv_seed` — Number of potential seed-region SNV isomiRs.
+  44. `iso_snv_central` — Number of potential central-region SNV isomiRs.
+  45. `iso_snv_central_offset` — Number of potential central-offset SNV isomiRs.
+  46. `iso_snv_central_supp` — Number of potential central-supplementary SNV isomiRs.
+  47. `mixed` — Number of potential mixed-type isomiRs.
+  48. `mixed_shift` — Number of potential mixed-shift isomiRs.
+  49. `undefined` — Number of potential isomiRs with undefined classification.
+  50. `num_isomirs_filt` — Number of potential isomiRs among the total candidates after filtering.
+  51. `ref_miRNA_filt` — Number of potential canonical miRNAs identified after filtering.
+  52. `iso_5p_filt` — Number of potential **templated** 5′ isomiRs (sequence shift at the 5′ end matching the reference genome) after filtering.
+  53. `iso_3p_filt` — Number of potential **templated** 3′ isomiRs (sequence shift at the 3′ end matching the reference genome) after filtering.
+  54. `iso_add5p_filt` — Number of potential **non-templated** 5′ addition isomiRs (extra nucleotides at the 5′ end not present in the reference genome) after filtering.
+  55. `iso_add3p_filt` — Number of potential **non-templated** 3′ addition isomiRs (extra nucleotides at the 3′ end not present in the reference genome) after filtering.
+  56. `iso_snv_seed_filt` — Number of potential seed-region SNV isomiRs after filtering.
+  57. `iso_snv_central_offset_filt` — Number of potential central-offset SNV isomiRs after filtering.
+  58. `iso_snv_central_filt` — Number of potential central-region SNV isomiRs after filtering.
+  59. `iso_snv_central_supp_filt` — Number of potential central-supplementary SNV isomiRs after filtering.
+  60. `iso_snv_filt` — Number of potential SNV isomiRs with substitutions outside the regions above after filtering.
+  61. `mixed_filt` — Number of potential mixed-type isomiRs after filtering.
+  62. `mixed_shift_filt` — Number of potential mixed-shift isomiRs after filtering.
+  63. `undefined_filt` — Number of potential isomiRs with undefined classification after filtering.
 
   **miRNA family pattern summary**
 
-  56. `fam_members_same_pattern` — Number of miRNA families in the analysis group whose members share the same expression trend (all up-regulated or all down-regulated).
-  57. `fam_members_diff_pattern` — Number of miRNA families in the analysis group whose members have mixed expression trends.
-  58. `names_members_diff_pattern` — Names of miRNA families with mixed expression trends.
+  64. `fam_members_same_pattern` — Number of miRNA families in the analysis group whose members share the same expression trend (all up-regulated or all down-regulated).
+  65. `fam_members_diff_pattern` — Number of miRNA families in the analysis group whose members have mixed expression trends.
+  66. `names_members_diff_pattern` — Names of miRNA families with mixed expression trends.
 
   **Pipeline checks**
 
-  59. `validation_check` — `OK` if the library passed the validation stage, `FAIL` otherwise.
-  60. `ea_check` — `OK` if the analysis group passed the PCA step, `FAIL` otherwise.
-  61. `dea_check` — `OK` if differentially expressed sRNAs were found for this analysis group, `FAIL` otherwise.
-  62. `annotation_check` — `OK` if annotation completed successfully for the library, `FAIL` otherwise.
-  63. `dea_annotation_check` — `OK` if at least one differentially expressed sequence in the analysis group was annotated as a miRNA or isomiR, `FAIL` otherwise.
+  67. `validation_check` — `OK` if the library passed the validation stage, `FAIL` otherwise.
+  68. `ea_check` — `OK` if the analysis group passed the PCA step, `FAIL` otherwise.
+  69. `dea_check` — `OK` if differentially expressed sRNAs were found for this analysis group, `FAIL` otherwise.
+  70. `annotation_check` — `OK` if annotation completed successfully for the library, `FAIL` otherwise.
+  71. `dea_annotation_check` — `OK` if at least one differentially expressed sequence in the analysis group was annotated as a miRNA or isomiR, `FAIL` otherwise.
+
+  :::info
+  The columns included in this table may vary depending on the pipeline options enabled.
+  :::
