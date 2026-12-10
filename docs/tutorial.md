@@ -15,12 +15,11 @@ In this demonstration, we use a small dataset obtained from the Sequence Read Ar
 
 ## Dataset and biological question
 
-Imagine you are a plant biologist working on tomatoes (Solanum lycopersicum) — a crop that plays a vital role in global agriculture. One morning, while having coffee and scrolling through the news, you see yet another headline:
+Imagine you are a plant biologist working on tomatoes (*Solanum lycopersicum*) — a crop that plays a vital role in global agriculture. One morning, while having coffee and scrolling through the news, you see yet another headline:
 
 > "Tomato mosaic virus (TOMV) outbreaks threaten tomato crops worldwide.”
 
-You recognize the name immediately. TOMV is a viral pathogen of importance in plant pathology: persistent and capable of significantly reducing crop yields. Farmers see the symptoms. Researchers observe the molecular battle happening beneath
-the surface.
+You recognize the name immediately. TOMV is a viral pathogen of importance in plant pathology: persistent and capable of significantly reducing crop yields. Farmers see the symptoms. Researchers observe the molecular battle happening beneath the surface.
 
 As a scientist fascinated by **microRNAs**, you know how remarkable these molecules are. Tiny, elegant regulators that shape the plant’s response to stress — drought, salinity, pathogens… you name it. They’re fast, sensitive, and often make excellent **biomarkers** or even targets **for crop improvement**. So a scientific curiosity starts forming in your mind:
 
@@ -46,11 +45,13 @@ After choosing your dataset and defining your biological question, you’re fina
 Imagine coming back to this analysis in three months. Will you remember where the FASTQ files were? Which metadata table belonged to which experiment? Where your samplesheet was? Or which command you used to run the pipeline?
 
 A clean directory structure turns all of that confusion into clarity. Even though **miRdeX-nf** does not enforce any specific layout, creating a tidy workspace will make your analysis easier to follow, simpler to debug, and far more reproducible — both for you and anyone who might revisit your work.
-At the very top level of your project, it helps to separate your pipeline code from your inputs and your outputs. In this tutorial, we’ll follow the structure below:
+
+At the very top level of your project, it helps to separate your execution scripts from your inputs and outputs. Since miRdeX-nf can be launched directly from GitHub using Nextflow, there is no need to clone or maintain a local copy of the pipeline repository. Instead, we will keep only the scripts used to launch the analysis, together with all the required input files and generated results.
+
+In this tutorial, we'll follow the structure below:
 
 ```
-├── 00-Pipeline/
-│      ├── miRdeX-nf/
+├── 00-Execution/
 │      └── run_mirdex.sh
 ├── 01-Input_data/
 │      ├── 01-Metadata/
@@ -62,9 +63,9 @@ At the very top level of your project, it helps to separate your pipeline code f
 └── 02-Output/
 ```
 The idea is simple:
-- `00-Pipeline/`
-  
-  This is your “control room”. It contains the pipeline code itself (`miRdeX-nf/`) and the small script you’ll use to launch the workflow — for example, `run_mirdex.sh`, which stores the exact command needed to run your analysis. Keeping this script here makes it easy to rerun or modify the workflow without hunting through old shell histories.
+- `00-Execution/`
+
+  This directory contains the scripts used to launch miRdeX-nf. For example, `run_mirdex.sh` stores the exact Nextflow command, pipeline version, and parameters used for your analysis, making it easy to reproduce or modify the execution later.
 
 - `01-Input_data/`
   
@@ -90,7 +91,7 @@ The idea is simple:
 
 - `02-Output/`
   
-  A dedicated home for everything miRdeX-nf generates — QC summaries, count matrices, reports, differential expression tables, visualizations, and logs. Storing outputs separately means you never mix results with raw data or code.
+  A dedicated home for everything miRdeX-nf generates — QC summaries, count matrices, reports, differential expression tables, visualizations, and logs. Storing outputs separately means you never mix results with raw data or execution scripts.
 
 Organizing your project this way may feel like a small step, but it pays off quickly. It ensures that your analysis is **transparent, reproducible, and easy to resume** — even long after you’ve finished the tutorial. With this structure in place, it’s time to prepare the actual inputs, depending on how you plan to run the pipeline: starting from **SRA accessions** or from **existing FASTQ files**.
 
@@ -112,8 +113,7 @@ Let’s start with the most direct scenario: you already have your **sRNA-seq li
 Following the directory layout introduced earlier, the FASTQ files for this tutorial would live here:
 
 ```
-├── 00-Pipeline/
-│      ├── miRdeX-nf/
+├── 00-Execution/
 │      └── run_mirdex.sh
 ├── 01-Input_data/
 │      ├── 01-Metadata/
@@ -155,8 +155,7 @@ SRR6872537
 Following the same species/project organization as before, this file fits naturally into:
 
 ```
-├── 00-Pipeline/
-│      ├── miRdeX-nf/
+├── 00-Execution/
 │      └── run_mirdex.sh
 ├── 01-Input_data/
 │      ├── 01-Metadata/
@@ -192,8 +191,7 @@ For this tutorial, the metadata for the selected tomato samples is stored in:
 and is placed following the same species/project organization used throughout the input structure:
 
 ```
-├── 00-Pipeline/
-│      ├── miRdeX-nf/
+├── 00-Execution/
 │      └── run_mirdex.sh
 ├── 01-Input_data/
 │      ├── 01-Metadata/
@@ -380,8 +378,7 @@ By removing them, we reduce noise and let genuine small RNA signals stand out mo
 Following the input structure, the rRNA database is placed under `05-Databases/`:
 
 ```
-├── 00-Pipeline/
-│      ├── miRdeX-nf/
+├── 00-Execution/
 │      └── run_mirdex.sh
 ├── 01-Input_data/
 │      ├── 01-Metadata/
@@ -399,8 +396,7 @@ Later, this file will be passed to miRdeX-nf through a **command-line** option i
 
 ### Preparing the reference genome
 
-miRdeX-nf can use a reference genome during several parts of the workflow, but its importance becomes especially clear when working with isomiR annotation. By default, the pipeline annotates both canonical miRNAs and their isoforms, and this step requires the presence of a genome to ensure that detected variants truly originate from the expected miRNA precursors.
-Some sequence variants may resemble isomiRs at first glance, but actually arise from unrelated genomic regions. Providing a genome allows miRdeX-nf to exclude these spurious alignments and keep only genuine isoforms supported by the precursor locus.
+miRdeX-nf can use a reference genome during several parts of the workflow, particularly for genome-based filtering and non-templated isomiR annotation. During annotation, non-templated isomiRs are additionally aligned against the reference genome to identify sequences that may originate from other genomic regions rather than the expected miRNA precursors. Some sequence variants may resemble isomiRs at first glance, but actually arise from unrelated genomic regions. Providing a genome allows miRdeX-nf to exclude these spurious alignments and keep only genuine isoforms supported by the precursor locus.
 
 Whether the genome is required or optional depends on the analysis mode:
 
@@ -433,8 +429,7 @@ For this tutorial, we include the **tomato reference genome** because miRdeX-nf 
 The genome might be placed in the `06-Genomes` directory following the same species/project structure used for the other inputs:
 
 ```
-├── 00-Pipeline/
-│      ├── miRdeX-nf/
+├── 00-Execution/
 │      └── run_mirdex.sh
 ├── 01-Input_data/
 │      ├── 01-Metadata/
@@ -477,7 +472,7 @@ The `samplesheet.csv` file must contain the following columns:
     </tr>
     <tr>
       <td><code>Genome</code></td>
-      <td>Path to the genome FASTA (required when annotating isomiRs).</td>
+      <td>Path to the genome FASTA (required when annotating isomiRs or genome-based filtering).</td>
     </tr>
     <tr>
       <td><code>Group</code></td>
@@ -553,31 +548,27 @@ For a full description of every column, valid combinations, and more advanced ex
 
 ## Running the pipeline
 
-Once your samplesheet is ready and all input files are organized, the next step is simply to **run miRdeX-nf** and let the workflow take care of the rest. At this stage, all the essential components of the analysis are already in place — the pipeline just needs to be launched. For this tutorial, we assume that the pipeline code lives in:
+Once your samplesheet is ready and all input files are organized, the next step is to **run miRdeX-nf** and let the workflow take care of the rest. At this stage, all the essential components of the analysis are already in place — the pipeline just needs to be launched.
 
-`00-Pipeline/miRdeX-nf/`
-
-A simple and elegant way to run the workflow is to prepare a small bash script inside the `00-Pipeline/` directory. This may feel like a small detail, but it pays off almost immediately:
+A simple and elegant way to run the workflow is to prepare a small bash script inside the `00-Execution/` directory. This may feel like a small detail, but it pays off almost immediately:
 
 - You keep a **clear and reproducible record** of exactly how the analysis was executed.
 - You can **re-run the workflow** at any time—even months later—without reconstructing a long command.
 
-Below is the script tailored for this tutorial. Save it as `run_mirdex.sh` in `00-Pipeline/`:
+Below is the script tailored for this tutorial. Save it as `run_mirdex.sh` in `00-Execution/`:
 
 ```
 #!/bin/bash
 
-nextflow run main.nf \
-    --input ../../01-Input_data/04-Samplesheets/samplesheet_isomirs.csv \
-    --outdir ../../02-Output \
+nextflow run antoglz/miRdeX-nf -r 1.0.0 \
+    --input ../01-Input_data/04-Samplesheets/samplesheet_isomirs.csv \
+    --outdir ../02-Output \
     --email your_email@example.com \
-    --filt_db ../../01-Input_data/05-Databases/rRNA/plant_rRNA_rnacentral.fasta \
+    --filt_db ../01-Input_data/05-Databases/rRNA/plant_rRNA_rnacentral.fasta \
     --databases 'mirbase,srnaanno,pmiren' \
-    --relative_abundance 0.01 \
-    --global_matrix \
-    --custom_config conf/garnatxa.config \
-    -profile singularity \
-    -resume
+    --databases_mode 'latest' \
+    --min_relative_abundance_filt 0.01 \
+    -profile docker
 ```
 
 You can **run it** simply with:
@@ -593,16 +584,16 @@ If you’ve reached this point and launched the pipeline successfully — **cong
 :::info
 If you plan to **run miRdeX-nf** on a **high-performance computing (HPC) system**, you can place the exact same Nextflow command inside a SLURM submission script. This ensures that your job uses the correct queue, memory, time limits, and modules required by your cluster.
 
-In addition to the SLURM script itself, you might also need to create a custom Nextflow configuration file tailored to your HPC setup. This configuration typically defines the cluster executor (slurm), available queues, resource limits, module loading policies, container paths, and any system-specific settings. You can place this file inside the conf/ directory and load it with the `--custom_config` parameter.
+In addition to the SLURM script itself, you might also need to create a custom Nextflow configuration file tailored to your HPC setup. This configuration typically defines the cluster executor (slurm), available queues, resource limits, module loading policies, container paths, and any system-specific settings. You can store this file in your project directory and load it using the `-c` Nextflow option.
 
 Below is an example of how the script from this tutorial would look when adapted for SLURM. Make sure to adjust the headers (`--time`, `--mem`, `--qos`, etc.) to match the policies of your HPC environment.
 
 ```
 #!/bin/bash
 
-#SBATCH --job-name=miRdeX-nf                      # Job name
-#SBATCH --output=miRdeX-nf_isomirs.log            # Standard output and error log
-#SBATCH --qos=short                               # Partition / queue
+#SBATCH --job-name=miRdeX-nf                       # Job name
+#SBATCH --output=miRdeX-nf_isomirs.log             # Standard output and error log
+#SBATCH --qos=short                                # Partition / queue
 #SBATCH --ntasks=1                                 # Number of tasks
 #SBATCH --cpus-per-task=1                          # Number of CPUs per task
 #SBATCH --time=1-00:00:00                          # Time limit (D-HH:MM:SS)
@@ -613,17 +604,15 @@ module load singularity
 module load nextflow
 
 # Run the pipeline
-nextflow run main.nf \
-    --input ../../01-Input_data/04-Samplesheets/samplesheet_isomirs.csv \
-    --outdir ../../02-Output \
+nextflow run antoglz/miRdeX-nf -r 1.0.0 \
+    --input ../01-Input_data/04-Samplesheets/samplesheet_isomirs.csv \
+    --outdir ../02-Output \
     --email your_email@example.com \
-    --filt_db ../../01-Input_data/05-Databases/rRNA/plant_rRNA_rnacentral.fasta \
+    --filt_db ../01-Input_data/05-Databases/rRNA/plant_rRNA_rnacentral.fasta \
     --databases 'mirbase,srnaanno,pmiren' \
-    --relative_abundance 0.01 \
-    --global_matrix \
-    --custom_config conf/garnatxa.config \
-    -profile singularity \
-    -resume
+    --databases_mode 'latest' \
+    --min_relative_abundance_filt 0.01 \
+    -profile garnatxa,singularity
 ```
 Submit the job with:
 
@@ -647,11 +636,9 @@ As soon as the pipeline starts, Nextflow prints a brief header and then continuo
 
 ```
 user@host:~/your_path/00-Pipeline$ bash run_mirdex.sh 
-Nextflow 25.10.0 is available - Please consider updating your version to it
 
- N E X T F L O W   ~  version 24.10.6
+ N E X T F L O W   ~  version 26.04.0
 
-WARN: It appears you have never run this project before -- Option `-resume` is ignored
 Launching `miRdeX-nf/main.nf` [agitated_kilby] DSL2 - revision: 702a37db68
 
 
@@ -753,11 +740,9 @@ When all tasks finish successfully, Nextflow prints a final summary with the tot
 
 ```
 user@host:~/your_path/00-Pipeline$ bash run_mirdex.sh 
-Nextflow 25.10.0 is available - Please consider updating your version to it
 
- N E X T F L O W   ~  version 24.10.6
+ N E X T F L O W   ~  version 26.04.0
 
-WARN: It appears you have never run this project before -- Option `-resume` is ignored
 Launching `miRdeX-nf/main.nf` [agitated_kilby] DSL2 - revision: 702a37db68
 
 

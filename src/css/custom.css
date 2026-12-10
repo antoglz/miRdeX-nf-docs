@@ -97,6 +97,15 @@
   padding-top: 8px;
 }
 
+.param-table td:nth-child(3) .scroll-row {
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  box-sizing: border-box;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
 @media (max-width: 992px) {
   .base-table {
     display: block;
