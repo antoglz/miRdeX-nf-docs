@@ -557,10 +557,10 @@ A simple and elegant way to run the workflow is to prepare a small bash script i
 
 Below is the script tailored for this tutorial. Save it as `run_mirdex.sh` in `00-Execution/`:
 
-```
+```shell
 #!/bin/bash
 
-nextflow run antoglz/miRdeX-nf -r 1.0.0 \
+nextflow run antoglz/miRdeX-nf -r v1.0.0 \
     --input ../01-Input_data/04-Samplesheets/samplesheet.csv \
     --outdir ../02-Output \
     --email your_email@example.com \
@@ -591,7 +591,7 @@ In addition to the SLURM script itself, you might also need to create a custom N
 
 Below is an example of how the script from this tutorial would look when adapted for SLURM. Make sure to adjust the headers (`--time`, `--mem`, `--qos`, etc.) to match the policies of your HPC environment.
 
-```
+```shell
 #!/bin/bash
 
 #SBATCH --job-name=miRdeX-nf                       # Job name
@@ -607,7 +607,7 @@ module load singularity
 module load nextflow
 
 # Run the pipeline
-nextflow run antoglz/miRdeX-nf -r 1.0.0 \
+nextflow run antoglz/miRdeX-nf -r v1.0.0 \
     --input ../01-Input_data/04-Samplesheets/samplesheet.csv \
     --outdir ../02-Output \
     --email your_email@example.com \

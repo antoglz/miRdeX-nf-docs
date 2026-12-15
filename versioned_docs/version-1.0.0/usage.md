@@ -166,7 +166,7 @@ The pipeline can be launched in different execution modes depending on the type 
 Runs the complete workflow, starting from raw sequencing libraries (FASTQ or SRA accessions), performing preprocessing, quantification, differential expression analysis, and annotation.
 
 ```shell
-nextflow run antoglz/miRdeX-nf -r 1.0.0 \
+nextflow run antoglz/miRdeX-nf -r v1.0.0 \
     --input samplesheet.csv \
     --outdir Output_directory/ \
     -profile docker
@@ -176,7 +176,7 @@ nextflow run antoglz/miRdeX-nf -r 1.0.0 \
 Runs trimming, validation, and quality control steps, producing cleaned FASTQ files and MultiQC reports but skipping quantification and downstream analysis.
 
 ```shell
-nextflow run antoglz/miRdeX-nf -r 1.0.0 \
+nextflow run antoglz/miRdeX-nf -r v1.0.0 \
     --input samplesheet.csv \
     --outdir Output_directory/ \
     --only_preprocessing \
@@ -187,7 +187,7 @@ nextflow run antoglz/miRdeX-nf -r 1.0.0 \
 
 Performs preprocessing and quantification, generating count matrices and a new samplesheet that can be reused in future runs starting from the counts.
 ```shell
-nextflow run antoglz/miRdeX-nf -r 1.0.0 \
+nextflow run antoglz/miRdeX-nf -r v1.0.0 \
     --input samplesheet.csv \
     --outdir Output_directory/ \
     --only_preprocessing_and_counts \
@@ -198,7 +198,7 @@ nextflow run antoglz/miRdeX-nf -r 1.0.0 \
 
 Skips preprocessing and quantification entirely, starting directly from precomputed raw count matrices to perform differential expression analysis and annotation.
 ```shell
-nextflow run antoglz/miRdeX-nf -r 1.0.0 \
+nextflow run antoglz/miRdeX-nf -r v1.0.0 \
     --input samplesheet.csv \
     --outdir Output_directory/ \
     --from_counts \
@@ -210,7 +210,7 @@ nextflow run antoglz/miRdeX-nf -r 1.0.0 \
 The pipeline can be launched on ARM-based hardware, such as Apple Silicon Macs or ARM servers, by combining the `docker` and `arm` profiles. This enables the use of ARM-compatible containers and applies the necessary overrides to ensure compatibility with amd64 images when required.
 
 ```shell
-nextflow run antoglz/miRdeX-nf -r 1.0.0 \
+nextflow run antoglz/miRdeX-nf -r v1.0.0 \
     --input samplesheet.csv \
     --outdir Output_directory/ \
     -profile docker,arm
@@ -231,7 +231,7 @@ Profiles define environment-specific settings, such as execution platform, conta
 
 Example:
 ```shell
-nextflow run antoglz/miRdeX-nf -r 1.0.0 -profile singularity
+nextflow run antoglz/miRdeX-nf -r v1.0.0 -profile singularity
 ```
 Executes miRdeX-nf version 1.0.0 using the singularity profile for containerized execution.
 

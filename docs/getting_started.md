@@ -86,7 +86,7 @@ In this example, each row represents a single-end FASTQ file associated with a s
 The pipeline can be executed directly from GitHub using Nextflow, without cloning or downloading the repository manually. To ensure reproducibility, it is recommended to specify a particular pipeline release using the `-r` option. For example, to run version `1.0.0`:
 
 ```shell
-nextflow run antoglz/miRdeX-nf -r 1.0.0 \
+nextflow run antoglz/miRdeX-nf -r v1.0.0 \
     --input <SAMPLESHEET> \
     --outdir <OUTDIR> \
     -profile <docker/singularity/conda>
