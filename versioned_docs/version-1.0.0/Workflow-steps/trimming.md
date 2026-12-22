@@ -8,10 +8,11 @@ Trimming is a critical step in the preprocessing of sequencing libraries, aimed 
 
 This stage is implemented using [fastp](https://github.com/OpenGene/fastp), a widely adopted, high-performance FASTQ preprocessor written in C++ with full multithreading support. fastp integrates multiple preprocessing functions into a single tool, providing both speed and consistency. In this pipeline, fastp is configured by default to:
 
+- Remove adapter sequences using a bundled Illumina adapter FASTA file (`assets/illumina_adapters.fa`), configurable via `--trimming_adapters`.
 - Trim low-quality bases at both the 5′ and 3′ ends of reads (`--cut_front`, `--cut_right`), using sliding windows of defined size (`--cut_front_window_size 1`, `--cut_right_window_size 4`).
 - Trim bases based on the average quality within these windows, using the thresholds defined by `--cut_front_mean_quality 3` and `--cut_right_mean_quality 20`.
 - Remove poly-nucleotide tails, such as long homopolymers (`--trim_poly_x`, with `--poly_x_min_len 10`).
-- Filter reads by length, discarding reads shorter than the user-defined minimum (`--length_required ${params.trimming_min_len}`) or longer than the maximum (`--length_limit ${params.trimming_max_len}`).
+- Filter reads by length, discarding reads shorter than the user-defined minimum (`--length_required`, set via `--trimming_min_len`) or longer than the maximum (`--length_limit`, set via `--trimming_max_len`).
 - Exclude ambiguous reads by removing any sequences containing N bases (`--n_base_limit 0`).
 
 These default parameters are chosen to balance sensitivity and stringency, ensuring that downstream analyses are performed exclusively on reads of sufficient quality.

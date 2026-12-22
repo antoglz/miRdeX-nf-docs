@@ -13,12 +13,12 @@ outdir/
 ├── 00-Data_download                  ## Raw FASTQ files downloaded from SRA or provided locally
 ├── 01-Trimming                       ## Adapter- and quality-trimmed reads after preprocessing
 ├── 02-QC                             ## Quality control results for raw and trimmed libraries
-│    ├── 01-Raw                       ## QC results for unprocessed (raw) reads
-│    │    ├── 01-FastQC               ## Per-library FastQC reports (raw reads)
-│    │    └── 02-MultiQC              ## Aggregated MultiQC summary for raw reads
-│    └── 02-Trimmed                   ## QC results for trimmed reads
-│         ├── 01-FastQC               ## Per-library FastQC reports (trimmed reads)
-│         └── 02-MultiQC              ## Aggregated MultiQC summary for trimmed reads
+│    ├── Raw                          ## QC results for unprocessed (raw) reads
+│    │    ├── 01-Fastqc               ## Per-library FastQC reports (raw reads)
+│    │    └── 02-Multiqc              ## Aggregated MultiQC summary for raw reads
+│    └── Trimmed                      ## QC results for trimmed reads
+│         ├── 01-Fastqc               ## Per-library FastQC reports (trimmed reads)
+│         └── 02-Multiqc              ## Aggregated MultiQC summary for trimmed reads
 ├── 03-Validation                     ## Analysis group validation results
 ├── 04-Filtering                      ## Removal of unwanted sequences and non-target species reads
 │    ├── 01-Database_filtering        ## Reads removed by alignment to unwanted sequence databases
@@ -70,13 +70,11 @@ File description:
 
 ## Trimming
 
-<div className="justified">
 **Trimming** is the process of removing unwanted sequence elements and low-quality regions from raw sequencing reads. This includes the removal of adapter sequences introduced during library preparation, trimming of low-quality bases from read ends, and the exclusion of reads that fall below a defined minimum length. By eliminating these artifacts, trimming enhances both read quality and mapping performance in later stages of the pipeline.
-</div>
 
 ### fastp
 
-The trimming step is implemented using [fastp](https://github.com/OpenGene/fastp), a high-performance, all-in-one FASTQ preprocessor written in C++ with full multithreading support. fastp automatically detects and removes adapter sequences, trims low-quality bases from the ends of reads, and discards any reads shorter than the user-defined minimum length (`--min_read_length`). This ensures that only high-quality reads are passed to downstream steps.
+The trimming step is implemented using [fastp](https://github.com/OpenGene/fastp), a high-performance, all-in-one FASTQ preprocessor written in C++ with full multithreading support. fastp automatically detects and removes adapter sequences, trims low-quality bases from the ends of reads, and discards any reads shorter than the user-defined minimum length (`--trimming_min_len`). This ensures that only high-quality reads are passed to downstream steps.
 
 #### Output files
 
@@ -133,10 +131,16 @@ outdir/
 ├── 00-Data_download
 ├── 01-Trimming
 ├── 02-QC
-│    ├── 01-FastQC/<SPECIES>/<PROJECT>/
-│    │    ├── *.fastqc.html
-│    │    └── *.fastqc.zip
-│    └── 02-MultiQC
+│    ├── Raw
+│    │    ├── 01-Fastqc/<SPECIES>/<PROJECT>/
+│    │    │    ├── *.fastqc.html
+│    │    │    └── *.fastqc.zip
+│    │    └── 02-Multiqc
+│    └── Trimmed
+│         ├── 01-Fastqc/<SPECIES>/<PROJECT>/
+│         │    ├── *.fastqc.html
+│         │    └── *.fastqc.zip
+│         └── 02-Multiqc
 ├── 03-Validation
 ├── 04-Filtering
 ├── 05-Quantification
@@ -149,7 +153,7 @@ outdir/
 File description:
 
 - `*.fastqc.html` — Interactive HTML report containing plots and tables for all FastQC quality checks, viewable in any web browser.
-- `*.fastqc.zip` — Compressed directory containing the raw data and images from the FastQC analysis, including the fastqc_data.txt file with all numerical metrics.
+- `*.fastqc.zip` — Compressed directory containing the raw data and images from the FastQC analysis, including the `fastqc_data.txt` file with all numerical metrics.
 
 ### MultiQC
 
@@ -166,9 +170,14 @@ outdir/
 ├── 00-Data_download
 ├── 01-Trimming
 ├── 02-QC
-│    ├── 01-FastQC
-│    └── 02-MultiQC/<SPECIES>/<PROJECT>/
-│         └── *_report.html
+│    ├── Raw
+│    │    ├── 01-Fastqc
+│    │    └── 02-Multiqc/<SPECIES>/<PROJECT>/
+│    │         └── *_report.html
+│    └── Trimmed
+│         ├── 01-Fastqc
+│         └── 02-Multiqc/<SPECIES>/<PROJECT>/
+│              └── *_report.html
 ├── 03-Validation
 ├── 04-Filtering
 ├── 05-Quantification
@@ -266,7 +275,7 @@ The **count matrix validation** step is applied when the input provided in the s
 
 
 #### Output files
-This step produces two tab-delimited reports — one detailing library-level validation (depth and replicates) and another summarizing analysis group validity based on these criteria. Libraries or groups failing validation are excluded from subsequent steps.
+This step produces a single tab-delimited report summarizing analysis group validity based on matrix structural integrity and biological replicate counts. Groups failing validation are excluded from subsequent steps.
 
 Directory structure:
 
@@ -287,14 +296,14 @@ outdir/
 
 File description:
 
-- `*sum.tsv` — Aggregates validation results across libraries within each analysis group. Columns:
-  - `Group` — Full analysis group identifier formed by concatenating the project identifier and the group_id.
+- `*sum.tsv` — Aggregates validation results across samples within each analysis group. Columns:
+  - `Group` — Full analysis group identifier formed by concatenating the project identifier and the `Group_id`.
   - `Project` — Project identifier (`Project` column in the metadata).
   - `Group_id` — Analysis group identifier (`Group` column in the metadata).
   - `Group_validity` — Indicates whether the group meets the validation criteria (`valid`) or fails (`not-valid`).
   - `Exclusion_reason` — Specifies the reason why a group is marked as `not-valid` (`NA` if the group is `valid`).
-  - `Number_valid_samples` — Number of samples passing both depth and replicate requirements.
-  - `Number_not_valid_samples` — Number of samples failing one or both requirements.
+  - `Number_valid_samples` — Number of samples meeting the validation requirements.
+  - `Number_not_valid_samples` — Number of samples failing the validation requirements.
 
 ```
 Group	Project	Group_id	Group_validity	Exclusion_reason	Number_valid_samples	Number_not_valid_samples
@@ -378,7 +387,7 @@ IIIIIIIIIIIIIIIIIIII
 
 ### Genome filtering
 
-In this mode, reads are aligned to the reference **genome** specified in the Genome column of the samplesheet when `--filt_genome` is enabled. Reads mapping to the genome are retained, while unaligned reads are discarded, ensuring that only sequences originating from the target species proceed to downstream steps. Additional Bowtie parameters can be provided via `--bowtie_filt_genome_ext_args`.
+In this mode, reads are aligned to the reference **genome** specified in the `Genome` column of the samplesheet when `--filt_genome` is enabled. Reads mapping to the genome are retained, while unaligned reads are discarded, ensuring that only sequences originating from the target species proceed to downstream steps. Additional Bowtie parameters can be provided via `--bowtie_filt_genome_ext_args`.
 
 #### Output files
 This *optional* step produces an alignment summary and two FASTQ files per library, containing reads classified as **aligned** (retained) or **unaligned** (discarded).
@@ -565,7 +574,7 @@ This functionality is designed to allow the workflow to be resumed directly from
 
 #### Output files
 
-One samplesheet file is generated per project, located under 05-Quantification/03-Samplesheet/.
+One samplesheet file is generated per project, located under `05-Quantification/03-Samplesheet/`.
 
 Directory structure:
 
@@ -669,13 +678,13 @@ Group_id	Group	PC1	PC2	PC3	PC4	PC5	PC6	P-value(MWW)
 ### DESeq2
 
 The statistical testing phase uses DESeq2 to identify sequences with significant differences in expression between experimental conditions within each analysis group. Two statistical testing methods are supported:
-- **Wald test (default)** – Evaluates whether the estimated log2FC between two conditions differs significantly from zero (or from a user-defined threshold if `--log2FC_threshold` is set).
+- **Wald test (default)** – Evaluates whether the estimated log2FC between two conditions differs significantly from zero (or from a user-defined threshold if `--log2fc_threshold` is set).
 - **Likelihood Ratio Test (LRT)** – Compares a full model to a reduced (nested) model, useful for detecting features with any change across multiple conditions.
   
 **Significance** is determined using two user-configurable thresholds:
 
 - **Alpha** — Controlled via the `--dea_alpha` (default: `0.05`) option. This parameter not only defines the statistical significance cut-off but is also used by DESeq2 to optimize independent filtering (default in DESeq2: 0.1).
-- **log2FC threshold** — Defined by the `--log2FC_threshold` (default: `0`) option. This threshold modifies the null hypothesis of the Wald test from **“log2FC equals zero” to “absolute log2FC equals the specified threshold”**, making the test more conservative than post-hoc filtering and typically yielding fewer significant sequences. When this threshold is set, Wald tests are used and any LRT p-values are replaced accordingly.
+- **log2FC threshold** — Defined by the `--log2fc_threshold` (default: `0`) option. This threshold modifies the null hypothesis of the Wald test from **“log2FC equals zero” to “absolute log2FC equals the specified threshold”**, making the test more conservative than post-hoc filtering and typically yielding fewer significant sequences. When this threshold is set, Wald tests are used and any LRT p-values are replaced accordingly.
   
 Both thresholds are applied directly within DESeq2’s `results()` function, ensuring that statistical significance and effect size filtering are integrated into the statistical testing itself rather than applied as a separate downstream filter.
 
@@ -707,11 +716,11 @@ outdir/
 File description:
 
 - `*.dea_raw.tsv` — Contains **all sequences tested** in the DEA, regardless of significance. Columns include:
-  - seq: nucleotide sequence identifier.
-  - baseMean: average normalized count across all samples.
-  - log2FoldChange, lfcSE: estimated fold-change and its standard error.
-  - stat, pvalue, padj: test statistic, nominal p-value, and Benjamini–Hochberg adjusted p-value.
-  - Shrunkenlog2FoldChange, ShrunkenlfcSE: fold-change estimates after shrinkage, which can improve interpretability for low-count sequences.
+  - `seq`: nucleotide sequence identifier.
+  - `baseMean`: average normalized count across all samples.
+  - `log2FoldChange`, `lfcSE`: estimated fold-change and its standard error.
+  - `stat`, `pvalue`, `padj`: test statistic, nominal p-value, and Benjamini–Hochberg adjusted p-value.
+  - `Shrunkenlog2FoldChange`, `ShrunkenlfcSE`: fold-change estimates after shrinkage, which can improve interpretability for low-count sequences.
 
 ```plaintext
 seq	baseMean	log2FoldChange	lfcSE	stat	pvalue	padj	Shrunkenlog2FoldChange	ShrunkenlfcSE
@@ -720,7 +729,7 @@ TTGACAGAAGATAGAGAGCAC	863723.458954856	-0.317135465478088	0.258671697273475	-1.2
 ...
 ```
 
-- `*.dea_sig.tsv` — A subset of the raw table containing only sequences classified as **significantly differentially expressed** according to the thresholds set by `--dea_alpha` and `--log2FC_threshold`. This prefiltered table is the direct input for downstream steps of the pipeline.
+- `*.dea_sig.tsv` — A subset of the raw table containing only sequences classified as **significantly differentially expressed** according to the thresholds set by `--dea_alpha` and `--log2fc_threshold`. This prefiltered table is the direct input for downstream steps of the pipeline.
 
 ```plaintext
 seq	baseMean	log2FoldChange	lfcSE	stat	pvalue	padj	Shrunkenlog2FoldChange	ShrunkenlfcSE
@@ -746,7 +755,7 @@ In this stage, **canonical microRNAs (miRNAs) and potential isomiRs are identifi
 
 ### Reference alignment (BLASTn)
 
-The annotation step begins by aligning sRNA sequences against reference mature and precursor miRNAs from [miRBase](https://mirbase.org), sRNAanno, or [PmiREN](https://www.prmiren.com) using [BLAST (Basic Local Alignment Search Tool)](https://www.ncbi.nlm.nih.gov/books/NBK279690/). BLAST is a widely used sequence comparison algorithm that detects regions of local similarity between sequences and reports detailed alignment metrics, including identity percentage, alignment length, e-value, and bit score. These results enable the precise identification of sequences matching known miRNAs, either partially or in full.
+The annotation step begins by aligning sRNA sequences against reference mature and precursor miRNAs from [miRBase](https://mirbase.org), sRNAanno, or [PmiREN](https://www.pmiren.com) using [BLAST (Basic Local Alignment Search Tool)](https://www.ncbi.nlm.nih.gov/books/NBK279690/). BLAST is a widely used sequence comparison algorithm that detects regions of local similarity between sequences and reports detailed alignment metrics, including identity percentage, alignment length, e-value, and bit score. These results enable the precise identification of sequences matching known miRNAs, either partially or in full.
 
 #### Output files
 
@@ -795,7 +804,7 @@ File description:
 
 ```plaintext
 SRR1848791.9	ath-miR408-5p	100.000	21	0	0	1	21	1	21	1.25e-08	42.1
-SRR1848791.10	ath-miR157a-5p|ath-miR157b-5p|ath-miR157c-5p	100.000	21	0	0	1	21	1	21	1.25e-042.1
+SRR1848791.10	ath-miR157a-5p|ath-miR157b-5p|ath-miR157c-5p	100.000	21	0	0	1	21	1	21	1.25e-08  42.1
 SRR1848791.10	ath-miR157d	100.000	20	0	0	2	21	1	20	4.93e-08	40.1
 ...
 ```
@@ -820,7 +829,7 @@ SRR1848791.10677625	ath-miR169h	100.000	13	0	0	2	14	112	124	0.009	26.3
 ```plaintext
 SRR1848791.9669	ath-miR156c-3p	ath-miR156c-3p	100.000	22	0	0	1	22	1	22	3.40e-09	44.1	GCTCACTGCTCTATCTGTCAGA	GCTCACTGCTCTATCTGTCAGA	ath-miR156c	ath-miR156c	100.000	22	0	0	1	22	75	96	3.72e-08	44.1	CGCATAGAAACTGACAGAAGAGAGTGAGCACACAAAGGCACTTTGCATGTTCGATGCATTTGCTTCTCTTGCGTGCTCACTGCTCTATCTGTCAGATTCCGGCT
 SRR1848791.6936885	ath-miR168a-3p	ath-miR168a-3p	100.000	17	0	0	6	22	1	17	3.51e-06	34.2	TGGATCCCGCCTTGCATCAACTC	CCCGCCTTGCATCAACTGAAT	ath-miR168a	ath-miR168a	100.000	22	0	0	1	22	98	119	3.69e-08	44.1	CACCATCGGGCTCGGATTCGCTTGGTGCAGGTCGGGAACCAATTCGGCTGACACAGCCTCGTGACTTTTAAACCTTTATTGGTTTGTGAGCAGGGATTGGATCCCGCCTTGCATCAACTGAATCGGATCCTCGAGGTG
-SRR1848791.3066128	ath-miR156e	ath-miR156a-5p|ath-miR156b-5p|ath-miR156c-5p|ath-miR156d-5p|ath-miR156e|ath-miR156f-5p	100.00020	0	0	2	21	1	20	5.31e-08	40.1	CTGACAGAAGAGAGTGAGCACT	TGACAGAAGAGAGTGAGCAC	ath-miR156e	ath-miR156e	100.000	20	0	0	2	21	7	26	5.80e-07	40.1	AGGAGGTGACAGAAGAGAGTGAGCACACATGGTGGTTTCTTGCATGCTTTTTTGATTAGGGTTTCATGCTTGAAGCTATGTGTGCTTACTCTCTCTCTGTCACCCCT
+SRR1848791.3066128	ath-miR156e	ath-miR156a-5p|ath-miR156b-5p|ath-miR156c-5p|ath-miR156d-5p|ath-miR156e|ath-miR156f-5p	100.000 20	0	0	2	21	1	20	5.31e-08	40.1	CTGACAGAAGAGAGTGAGCACT	TGACAGAAGAGAGTGAGCAC	ath-miR156e	ath-miR156e	100.000	20	0	0	2	21	7	26	5.80e-07	40.1	AGGAGGTGACAGAAGAGAGTGAGCACACATGGTGGTTTCTTGCATGCTTTTTTGATTAGGGTTTCATGCTTGAAGCTATGTGTGCTTACTCTCTCTCTGTCACCCCT
 ...
 ```
 
@@ -1056,7 +1065,7 @@ miR164	-0.54	0.92	NA
 Comparison_id	Id	Species	Treatment	Level	Time	Cultivar	Tissue	Stage	Genotype
 PRJNA000001_1	1.1.1.1.1.1.1.1	Arabidopsis thaliana	Heat	37°C	24h	Col-0	Leaves	Seedling	G.0
 PRJNA000001_2	1.2.2.1.1.1.1.1	Arabidopsis thaliana	Drought	L.0	24h	Col-0	Leaves	Seedling	G.0
-PRJNA000002_1	2.1.1.2.2.2.2.1	Oryza sativa	Heat	37°C 48h	Nipponbare	Root	Vegetative	G.0
+PRJNA000002_1	2.1.1.2.2.2.2.1	Oryza sativa	Heat	37°C  48h	Nipponbare	Root	Vegetative	G.0
 ```
 - `ids.tsv` — Master dictionary mapping each numeric code used in the encoded identifiers (`Id`) to its corresponding metadata value (`Name`) and category (`Type`). This file is used to decode the numeric tokens that make up the column names of the matrices.
 

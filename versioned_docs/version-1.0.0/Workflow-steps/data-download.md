@@ -25,5 +25,5 @@ compressed FASTQ file (`*.fastq.gz`), which constitutes the starting point for
 downstream quality control and preprocessing.
 
 :::info
-If the pipeline input consists of raw sequencing libraries already available in FASTQ format, this stage is skipped, and the workflow begins directly at the trimming and quality control steps.
+If the pipeline input consists of raw sequencing libraries already available in FASTQ format, this stage is skipped, and the workflow begins directly at the trimming and quality control steps. Likewise, when starting from precomputed count matrices (`--from_counts`), this stage and all preprocessing steps are skipped.
 :::

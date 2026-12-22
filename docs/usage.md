@@ -98,7 +98,7 @@ When the input is a **precomputed count matrix**, as in runs started with `--fro
 
 Filtering **removes unwanted sequences** from the dataset before quantification by aligning reads either to a reference database or to the species genome.
 
-When a FASTA file path is provided in the pipeline parameter `--filt_db`, database-based filtering is performed. In this mode, Bowtie aligns reads against the specified reference and, by default, runs with the `-v 0` setting, meaning only perfect matches are considered. **Reads that match the database are removed** from the dataset, effectively eliminating sequences that originate from known contaminants or unwanted sources.
+When a FASTA file path is provided via the `--filt_db` parameter, database-based filtering is performed. In this mode, Bowtie aligns reads against the specified reference and, by default, runs with the `-v 0` setting, meaning only perfect matches are considered. **Reads that match the database are removed** from the dataset, effectively eliminating sequences that originate from known contaminants or unwanted sources.
 
 When `--filt_genome` is enabled, genome-based filtering is applied using the reference genome specified in the `Genome` column of the input samplesheet. In this case, Bowtie runs with a default setting of `-v 2`, allowing up to two mismatches. **Reads that align to the genome are retained**, while unaligned reads are discarded, ensuring that only sequences originating from the target species proceed to downstream steps.
 
@@ -122,9 +122,9 @@ The parameter `--counts_not_memory` modifies how the SQLite database used for co
 ### Differential expression analysis (DEA) options
 DEA in this pipeline is performed with **DESeq2**, which models count data using negative binomial distributions, estimates size factors and dispersion, and applies shrinkage to improve log2 fold change (log2FC) estimation. Each analysis group, as defined in the `Group` column of the input metadata, undergoes two phases: **Exploratory Analysis** and **Statistical Testing**.
 
-During **exploratory analysis**, the pipeline evaluates sample relationships and variance patterns before formal testing. **Principal Component Analysis (PCA)** is applied to variance-stabilized data, and an optional clustering significance test compares intra-condition and inter-condition distances using a **Mann–Whitney–Wilcoxon (MWW)** test. The threshold for this test is set with `--ea_p_value` (default: 0.05). When this parameter is specified, the result of the MWW test is used to **filter analysis groups**: only those where samples cluster tightly within conditions and show clear separation between conditions are retained for downstream steps, while groups failing this criterion are excluded.
+During **exploratory analysis**, the pipeline evaluates sample relationships and variance patterns before formal testing. **Principal Component Analysis (PCA)** is applied to variance-stabilized data, and an optional clustering significance test compares intra-condition and inter-condition distances using a **Mann–Whitney–Wilcoxon (MWW)** test. The threshold for this test is set with `--ea_p_value` (default: `0.05`). When this parameter is specified, the result of the MWW test is used to **filter analysis groups**: only those where samples cluster tightly within conditions and show clear separation between conditions are retained for downstream steps, while groups failing this criterion are excluded.
 
-In the **statistical testing** phase, DESeq2 identifies sequences with significant differential expression between experimental conditions. Significance is defined by `--dea_alpha` (default: `0.05`), which sets the adjusted p-value cutoff and is also used by DESeq2 for independent filtering. Effect size constraints are introduced with `--log2fc_threshold` (default: 0), modifying the Wald test null hypothesis so that only sequences with an absolute log2FC above this threshold can be significant. All significance and effect size thresholds are applied within DESeq2’s `results()` function, ensuring consistency between reported p-values, adjusted p-values, and the specified significance criteria.
+In the **statistical testing** phase, DESeq2 identifies sequences with significant differential expression between experimental conditions. Significance is defined by `--dea_alpha` (default: `0.05`), which sets the adjusted p-value cutoff and is also used by DESeq2 for independent filtering. Effect size constraints are introduced with `--log2fc_threshold` (default: `0`), modifying the Wald test null hypothesis so that only sequences with an absolute log2FC above this threshold can be significant. All significance and effect size thresholds are applied within DESeq2’s `results()` function, ensuring consistency between reported p-values, adjusted p-values, and the specified significance criteria.
 
 :::warning
 Filtering analysis groups at the exploratory stage based on the MWW test (`--ea_p_value`) is generally not recommended. This can lead to the loss of biologically meaningful results, as excluded groups will not proceed to any subsequent steps in the pipeline. A safer approach is to run the full workflow on all groups and review clustering performance afterwards, allowing filtering decisions to be made with both exploratory and downstream results in hand.
@@ -147,7 +147,7 @@ Alternatively, `stable` mode retrieves a previously harmonized and versioned dat
 
 Once the appropriate database is selected, sequences are first **aligned to it using BLAST to identify known miRNAs and their isomiR variants**. They are then classified after alignment according to `--mirna_classes`, which defines the types of miRNA-related sequences to be retained in the analysis (e.g., canonical miRNAs, 5′- or 3′-templated isomiRs, non-templated variants). By default, all supported classes are included.
 
-The classification stage then applies post-alignment tolerance thresholds: `--substitutions` defines the maximum number of internal mismatches allowed; `--five_add` and `--three_add` limit the number of non-templated nucleotides added at the 5′ and 3′ ends, respectively; and `--ends_modification` caps the total number of modifications across both ends. For sequences classified as **non-templated isomiRs**, an additional genomic alignment step is performed with Bowtie to check whether they could originate from other genomic regions. This Bowtie run uses a default strict `-v 0` setting, which can be modified with `--bowtie_nti_ext_args` to adjust stringency.
+The classification stage then applies post-alignment tolerance thresholds: `--substitutions` defines the maximum number of internal mismatches allowed; `--five_add` and `--three_add` limit the number of non-templated nucleotides added at the 5′ and 3′ ends, respectively; and `--ends_modification` caps the total number of modifications across both ends. For sequences classified as **non-templated isomiRs**, an additional genomic alignment step is performed with Bowtie to check whether they could originate from other genomic regions. This Bowtie run uses a default strict `-v 0` setting, which can be modified with `--bowtie_nti_ext_args` to adjust the stringency.
 
 The annotation stage also includes **abundance-based filtering of isomiRs** (reference/canonical miRNAs are never filtered). Filters can be applied either to RPM values (`--min_rpm_filt`) or to the abundance of isomiRs relative to their associated canonical miRNA (`--min_relative_abundance_filt`). Each of these thresholds must be met in a minimum number of samples, set via `--min_samples_filt`. In the case of relative abundance filtering, isomiRs without a detected canonical counterpart in the same sample (orphan isomiRs) are automatically discarded.
 
@@ -205,7 +205,7 @@ nextflow run antoglz/miRdeX-nf -r v1.0.0 \
     -profile docker 
 ```
 
-### Running on Linux ARM architectures
+### Running on ARM architectures
 
 The pipeline can be launched on ARM-based hardware, such as Apple Silicon Macs or ARM servers, by combining the `docker` and `arm` profiles. This enables the use of ARM-compatible containers and applies the necessary overrides to ensure compatibility with amd64 images when required.
 
@@ -233,7 +233,7 @@ Example:
 ```shell
 nextflow run antoglz/miRdeX-nf -r v1.0.0 -profile singularity
 ```
-Executes miRdeX-nf version 1.0.0 using the singularity profile for containerized execution.
+Executes miRdeX-nf version 1.0.0 using the `singularity` profile for containerized execution.
 
 ### -resume
 The `-resume` option allows Nextflow to continue a previous execution by reusing cached results. Steps that have already been successfully completed with the same inputs will not be re-run, saving time and resources. Both the file names and their contents must be identical for the cache to be valid.
@@ -241,4 +241,4 @@ The `-resume` option allows Nextflow to continue a previous execution by reusing
 It is also possible to provide the name of a specific run, which makes it easier to resume a chosen execution. Previous run names can be listed with the `nextflow log` command.
 
 ### -c
-The `-c` option specifies a custom configuration file to be used when launching the pipeline. This allows users to override or extend the default nextflow.config with their own settings for resources, execution profiles, or environment-specific parameters. This option is particularly useful in shared systems or clusters where different users may require different configurations without modifying the main pipeline files.
+The `-c` option specifies a custom configuration file to be used when launching the pipeline. This allows users to override or extend the default `nextflow.config` with their own settings for resources, execution profiles, or environment-specific parameters. This option is particularly useful in shared systems or clusters where different users may require different configurations without modifying the main pipeline files.

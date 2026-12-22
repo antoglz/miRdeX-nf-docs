@@ -3,6 +3,7 @@ sidebar_position: 4
 ---
 
 # Quantification
+
 Quantification is the stage in which the abundance of small RNAs is
 measured, transforming raw sequencing reads into count data suitable for
 statistical analysis. Unlike mRNA-seq, where partial alignments to genes are
@@ -26,7 +27,7 @@ Quantification is performed at two levels:
 a TSV file reporting the counts of all unique sequences detected in that library.
 - **Analysis-group level** - Counts from individual libraries belonging to the
 same analysis group (as defined in the samplesheet metadata) are merged into
-a single count matrix. Each row represents a unique sequence, and each column
+a single raw count matrix. Each row represents a unique sequence, and each column
 corresponds to a sample within the group. These matrices serve as the direct
 input for downstream **Differential Expression Analysis (DEA)**.
 

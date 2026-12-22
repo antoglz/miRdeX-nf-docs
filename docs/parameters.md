@@ -91,7 +91,7 @@ Options that define the starting point and scope of the pipeline execution. Thes
       <td>
         <FAIcon icon="fa-solid fa-table" />&nbsp;<code>--from_counts</code>
       </td>
-      <td>Indicates that the input samplesheet provides paths to raw count tables instead of sequencing libraries. The pipeline starts from the quantification step using these tables.</td>
+      <td>Indicates that the input samplesheet provides paths to raw count tables instead of sequencing libraries. The pipeline skips preprocessing and quantification, starting directly from the DEA step using these tables.</td>
       <td>
         <div><strong>Type:</strong> <code>boolean</code></div>
       </td>
@@ -180,7 +180,7 @@ Options to adjust read trimming criteria.
     </tr>
     <tr>
       <td>
-        <div><FAIcon icon="fa-solid fa-plus" /> <code>--trimming_custom_args</code></div>
+        <div><FAIcon icon="fa-solid fa-plus" />&nbsp;<code>--trimming_custom_args</code></div>
       </td>
       <td>User-defined extra parameters to customize fastp behavior during read trimming.</td>
       <td>
@@ -253,7 +253,7 @@ Options to configure filtering of sequencing reads based on database or genome a
       <td>
         <FAIcon icon="fa-solid fa-dna" />&nbsp;<code>--filt_genome</code>
       </td>
-      <td>Indicates whether the libraries are aligned to the species genome.</td>
+      <td>Indicates whether reads should be aligned to the species genome to retain only matching sequences.</td>
       <td>
         <div><strong>Type:</strong> <code>boolean</code></div>
       </td>
@@ -306,7 +306,7 @@ Parameters related to the quantification of sequencing reads and filtering based
       <td>
         <FAIcon icon="fa-solid fa-copy" />&nbsp;<code>--min_samples</code>
       </td>
-      <td>Minimum number of samples in which the sequence must meet the min_counts threshold to avoid being filtered out.</td>
+      <td>Minimum number of samples in which the sequence must meet the <code>--min_counts</code> threshold to avoid being filtered out.</td>
       <td>
         <div><strong>Type:</strong> <code>integer</code></div>
         <div><strong>Default:</strong> <code>3</code></div>
@@ -488,7 +488,7 @@ Options for miRNA annotation of differentially expressed sequences through curat
       <td>
         <FAIcon icon="fa-solid fa-table" />&nbsp;<code>--min_rpm_filt</code>
       </td>
-      <td>Minimum Reads per million (RPM) required for a sequence to be retained for the annotation step.</td>
+      <td>Minimum Reads Per Million (RPM) required for a sequence to be retained for the annotation step.</td>
       <td>
         <div><strong>Type:</strong> <code>number</code></div>
         <div><strong>Default:</strong> <code>0</code></div>
@@ -508,7 +508,7 @@ Options for miRNA annotation of differentially expressed sequences through curat
       <td>
         <FAIcon icon="fa-solid fa-copy" />&nbsp;<code>--min_samples_filt</code>
       </td>
-      <td>Minimum number of samples in which a given sequence must reach the <code>min_rpm_filt</code> or <code>min_relative_abundance_filt</code> threshold to be considered a valid isomiR.</td>
+      <td>Minimum number of samples in which a given sequence must reach the <code>--min_rpm_filt</code> or <code>--min_relative_abundance_filt</code> threshold to be considered a valid isomiR.</td>
       <td>
         <div><strong>Type:</strong> <code>integer</code></div>
         <div><strong>Default:</strong> <code>2</code></div>

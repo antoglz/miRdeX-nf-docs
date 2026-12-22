@@ -561,8 +561,8 @@ For example, you might want to know if the effect of Treatment (e.g., cold vs No
         <td><i>Arabidopsis thaliana</i></td>
         <td>PROJECT1</td>
         <td>Sample3</td>
-        <td>None</td>
-        <td>3</td>
+        <td>cold</td>
+        <td>1</td>
         <td>L.0</td>
         <td>0h</td>
         <td>CV.0</td>
@@ -582,9 +582,9 @@ For example, you might want to know if the effect of Treatment (e.g., cold vs No
         <td>PROJECT1</td>
         <td>Sample4</td>
         <td>cold</td>
-        <td>1</td>
+        <td>2</td>
         <td>L.0</td>
-        <td>6h</td>
+        <td>0h</td>
         <td>CV.0</td>
         <td>leaves</td>
         <td>D.0</td>
@@ -601,8 +601,8 @@ For example, you might want to know if the effect of Treatment (e.g., cold vs No
         <td><i>Arabidopsis thaliana</i></td>
         <td>PROJECT1</td>
         <td>Sample5</td>
-        <td>cold</td>
-        <td>2</td>
+        <td>None</td>
+        <td>1</td>
         <td>L.0</td>
         <td>6h</td>
         <td>CV.0</td>
@@ -621,8 +621,8 @@ For example, you might want to know if the effect of Treatment (e.g., cold vs No
         <td><i>Arabidopsis thaliana</i></td>
         <td>PROJECT1</td>
         <td>Sample6</td>
-        <td>cold</td>
-        <td>3</td>
+        <td>None</td>
+        <td>2</td>
         <td>L.0</td>
         <td>6h</td>
         <td>CV.0</td>
@@ -644,7 +644,7 @@ For example, you might want to know if the effect of Treatment (e.g., cold vs No
         <td>cold</td>
         <td>1</td>
         <td>L.0</td>
-        <td>12h</td>
+        <td>6h</td>
         <td>CV.0</td>
         <td>leaves</td>
         <td>D.0</td>
@@ -664,7 +664,7 @@ For example, you might want to know if the effect of Treatment (e.g., cold vs No
         <td>cold</td>
         <td>2</td>
         <td>L.0</td>
-        <td>12h</td>
+        <td>6h</td>
         <td>CV.0</td>
         <td>leaves</td>
         <td>D.0</td>
@@ -681,8 +681,68 @@ For example, you might want to know if the effect of Treatment (e.g., cold vs No
         <td><i>Arabidopsis thaliana</i></td>
         <td>PROJECT1</td>
         <td>Sample9</td>
+        <td>None</td>
+        <td>1</td>
+        <td>L.0</td>
+        <td>12h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>Wald</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td>DR.0</td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample10</td>
+        <td>None</td>
+        <td>2</td>
+        <td>L.0</td>
+        <td>12h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>Wald</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td>DR.0</td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample11</td>
         <td>cold</td>
-        <td>3</td>
+        <td>1</td>
+        <td>L.0</td>
+        <td>12h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>Wald</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td>DR.0</td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample12</td>
+        <td>cold</td>
+        <td>2</td>
         <td>L.0</td>
         <td>12h</td>
         <td>CV.0</td>
@@ -699,7 +759,6 @@ For example, you might want to know if the effect of Treatment (e.g., cold vs No
     </tbody>
   </table>
 </div>
-
 
 ### DEA using a design formula and custom contrast (Wald test)
 
@@ -735,7 +794,7 @@ To perform differential expression analysis using a custom contrast, the pipelin
       <tr>
         <td><code>Contrast</code></td>
         <td>Specifies the specific comparison of interest, which can include combinations or differences of factor levels.</td>
-        <td><code>(50h&12hreinf − 0h) − ((50h − 0h) + (12h − 0h))</code></td>
+        <td><code>(50h&12hreinf - 0h) - ((50h - 0h) + (12h - 0h))</code></td>
       </tr>
     </tbody>
   </table>
@@ -751,7 +810,7 @@ The following metadata and design setup show how this contrast is specified in t
 - **Design formula**: `~ Time`
 - **Test type**: Wald (default)
 - **Baseline**: 0h
-- **Contrast**: `(50h&12hreinf − 0h) − ((50h − 0h) + (12h − 0h))`
+- **Contrast**: `(50h&12hreinf - 0h) - ((50h - 0h) + (12h - 0h))`
 
 #### Metadata Table Example
 
@@ -960,6 +1019,66 @@ The following metadata and design setup show how this contrast is specified in t
         <td>DR.0</td>
         <td><code>(50h&12hreinf - 0h) - ((50h - 0h) + (12h - 0h))</code></td>
       </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>sample10</td>
+        <td>vir</td>
+        <td>1</td>
+        <td>L.0</td>
+        <td>50h&12hreinf</td>
+        <td>CV.0</td>
+        <td>TS.0</td>
+        <td>50h</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>Wald</td>
+        <td><code>~ Time</code></td>
+        <td><code>Time(0h)</code></td>
+        <td>DR.0</td>
+        <td><code>(50h&12hreinf - 0h) - ((50h - 0h) + (12h - 0h))</code></td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>sample11</td>
+        <td>vir</td>
+        <td>2</td>
+        <td>L.0</td>
+        <td>50h&12hreinf</td>
+        <td>CV.0</td>
+        <td>TS.0</td>
+        <td>50h</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>Wald</td>
+        <td><code>~ Time</code></td>
+        <td><code>Time(0h)</code></td>
+        <td>DR.0</td>
+        <td><code>(50h&12hreinf - 0h) - ((50h - 0h) + (12h - 0h))</code></td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>sample12</td>
+        <td>vir</td>
+        <td>3</td>
+        <td>L.0</td>
+        <td>50h&12hreinf</td>
+        <td>CV.0</td>
+        <td>TS.0</td>
+        <td>50h</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>Wald</td>
+        <td><code>~ Time</code></td>
+        <td><code>Time(0h)</code></td>
+        <td>DR.0</td>
+        <td><code>(50h&12hreinf - 0h) - ((50h - 0h) + (12h - 0h))</code></td>
+      </tr>
     </tbody>
   </table>
 </div>
@@ -991,7 +1110,7 @@ over time within each tissue-stage combination, the model should include the
 following design formula and contrasts to compare time points within each tissue:
 
 - **Design formula**: `~ Stage + Tissue + Time + Tissue:Time`
-- **Contrasts**: `(leaves at 6h) – (leaves at 0h), (roots at 6h) – (roots at 0h)`
+- **Contrasts**: `(leaves at 6h) - (leaves at 0h), (roots at 6h) - (roots at 0h)`
 - **Test type**: Wald (default)
 - **Baseline**: Tissue(leaves):Time(0h):Stage(V1)
 
@@ -1011,6 +1130,7 @@ nested in its developmental stage.
         <th>Run</th>
         <th>Treatment</th>
         <th>Replicate</th>
+        <th>Level</th>
         <th>Time</th>
         <th>Cultivar</th>
         <th>Tissue</th>
@@ -1020,6 +1140,7 @@ nested in its developmental stage.
         <th>Test</th>
         <th>Design</th>
         <th>DesignRef</th>
+        <th>DesignRed</th>
         <th>Contrast</th>
       </tr>
     </thead>
@@ -1031,6 +1152,7 @@ nested in its developmental stage.
         <td>Sample1</td>
         <td>cold</td>
         <td>1</td>
+        <td>L.0</td>
         <td>0h</td>
         <td>CV.0</td>
         <td>leaves</td>
@@ -1040,42 +1162,7 @@ nested in its developmental stage.
         <td>Wald</td>
         <td><code>~ Stage + Tissue + Time + Tissue:Time</code></td>
         <td><code>Tissue(leaves):Time(0h):Stage(V1)</code></td>
-        <td><code>(leaves & 6h) - (leaves & 0h)</code></td>
-      </tr>
-      <tr>
-        <td>1</td>
-        <td><i>Arabidopsis thaliana</i></td>
-        <td>PROJECT1</td>
-        <td>Sample1</td>
-        <td>cold</td>
-        <td>2</td>
-        <td>0h</td>
-        <td>CV.0</td>
-        <td>leaves</td>
-        <td>V1</td>
-        <td>G.0</td>
-        <td>B.0</td>
-        <td>Wald</td>
-        <td><code>~ Stage + Tissue + Time + Tissue:Time</code></td>
-        <td><code>Tissue(leaves):Time(0h):Stage(V1)</code></td>
-        <td><code>(leaves & 6h) - (leaves & 0h)</code></td>
-      </tr>
-      <tr>
-        <td>1</td>
-        <td><i>Arabidopsis thaliana</i></td>
-        <td>PROJECT1</td>
-        <td>Sample2</td>
-        <td>cold</td>
-        <td>1</td>
-        <td>6h</td>
-        <td>CV.0</td>
-        <td>leaves</td>
-        <td>V1</td>
-        <td>G.0</td>
-        <td>B.0</td>
-        <td>Wald</td>
-        <td><code>~ Stage + Tissue + Time + Tissue:Time</code></td>
-        <td><code>Tissue(leaves):Time(0h):Stage(V1)</code></td>
+        <td>DR.0</td>
         <td><code>(leaves & 6h) - (leaves & 0h)</code></td>
       </tr>
       <tr>
@@ -1085,7 +1172,8 @@ nested in its developmental stage.
         <td>Sample2</td>
         <td>cold</td>
         <td>2</td>
-        <td>6h</td>
+        <td>L.0</td>
+        <td>0h</td>
         <td>CV.0</td>
         <td>leaves</td>
         <td>V1</td>
@@ -1094,6 +1182,7 @@ nested in its developmental stage.
         <td>Wald</td>
         <td><code>~ Stage + Tissue + Time + Tissue:Time</code></td>
         <td><code>Tissue(leaves):Time(0h):Stage(V1)</code></td>
+        <td>DR.0</td>
         <td><code>(leaves & 6h) - (leaves & 0h)</code></td>
       </tr>
       <tr>
@@ -1103,6 +1192,47 @@ nested in its developmental stage.
         <td>Sample3</td>
         <td>cold</td>
         <td>1</td>
+        <td>L.0</td>
+        <td>6h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>V1</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>Wald</td>
+        <td><code>~ Stage + Tissue + Time + Tissue:Time</code></td>
+        <td><code>Tissue(leaves):Time(0h):Stage(V1)</code></td>
+        <td>DR.0</td>
+        <td><code>(leaves & 6h) - (leaves & 0h)</code></td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample4</td>
+        <td>cold</td>
+        <td>2</td>
+        <td>L.0</td>
+        <td>6h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>V1</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>Wald</td>
+        <td><code>~ Stage + Tissue + Time + Tissue:Time</code></td>
+        <td><code>Tissue(leaves):Time(0h):Stage(V1)</code></td>
+        <td>DR.0</td>
+        <td><code>(leaves & 6h) - (leaves & 0h)</code></td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample5</td>
+        <td>cold</td>
+        <td>1</td>
+        <td>L.0</td>
         <td>0h</td>
         <td>CV.0</td>
         <td>roots</td>
@@ -1112,15 +1242,17 @@ nested in its developmental stage.
         <td>Wald</td>
         <td><code>~ Stage + Tissue + Time + Tissue:Time</code></td>
         <td><code>Tissue(leaves):Time(0h):Stage(V1)</code></td>
+        <td>DR.0</td>
         <td><code>(roots & 6h) - (roots & 0h)</code></td>
       </tr>
       <tr>
         <td>1</td>
         <td><i>Arabidopsis thaliana</i></td>
         <td>PROJECT1</td>
-        <td>Sample3</td>
+        <td>Sample6</td>
         <td>cold</td>
         <td>2</td>
+        <td>L.0</td>
         <td>0h</td>
         <td>CV.0</td>
         <td>roots</td>
@@ -1130,15 +1262,17 @@ nested in its developmental stage.
         <td>Wald</td>
         <td><code>~ Stage + Tissue + Time + Tissue:Time</code></td>
         <td><code>Tissue(leaves):Time(0h):Stage(V1)</code></td>
+        <td>DR.0</td>
         <td><code>(roots & 6h) - (roots & 0h)</code></td>
       </tr>
       <tr>
         <td>1</td>
         <td><i>Arabidopsis thaliana</i></td>
         <td>PROJECT1</td>
-        <td>Sample4</td>
+        <td>Sample7</td>
         <td>cold</td>
         <td>1</td>
+        <td>L.0</td>
         <td>6h</td>
         <td>CV.0</td>
         <td>roots</td>
@@ -1148,15 +1282,17 @@ nested in its developmental stage.
         <td>Wald</td>
         <td><code>~ Stage + Tissue + Time + Tissue:Time</code></td>
         <td><code>Tissue(leaves):Time(0h):Stage(V1)</code></td>
+        <td>DR.0</td>
         <td><code>(roots & 6h) - (roots & 0h)</code></td>
       </tr>
       <tr>
         <td>1</td>
         <td><i>Arabidopsis thaliana</i></td>
         <td>PROJECT1</td>
-        <td>Sample4</td>
+        <td>Sample8</td>
         <td>cold</td>
         <td>2</td>
+        <td>L.0</td>
         <td>6h</td>
         <td>CV.0</td>
         <td>roots</td>
@@ -1166,6 +1302,7 @@ nested in its developmental stage.
         <td>Wald</td>
         <td><code>~ Stage + Tissue + Time + Tissue:Time</code></td>
         <td><code>Tissue(leaves):Time(0h):Stage(V1)</code></td>
+        <td>DR.0</td>
         <td><code>(roots & 6h) - (roots & 0h)</code></td>
       </tr>
     </tbody>
@@ -1207,102 +1344,6 @@ In this example, we demonstrate how to configure an LRT to evaluate whether the 
         <th>Run</th>
         <th>Treatment</th>
         <th>Replicate</th>
-        <th>Time</th>
-        <th>Test</th>
-        <th>Design</th>
-        <th>DesignRed</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>1</td>
-        <td><i>Arabidopsis thaliana</i></td>
-        <td>PROJECT1</td>
-        <td>Sample1</td>
-        <td>None</td>
-        <td>1</td>
-        <td>0h</td>
-        <td>LRT</td>
-        <td><code>~ Treatment + Time + Treatment:Time</code></td>
-        <td><code>~ Treatment + Time</code></td>
-      </tr>
-      <tr>
-        <td>1</td>
-        <td><i>Arabidopsis thaliana</i></td>
-        <td>PROJECT1</td>
-        <td>Sample2</td>
-        <td>None</td>
-        <td>2</td>
-        <td>0h</td>
-        <td>LRT</td>
-        <td><code>~ Treatment + Time + Treatment:Time</code></td>
-        <td><code>~ Treatment + Time</code></td>
-      </tr>
-      <tr>
-        <td>1</td>
-        <td><i>Arabidopsis thaliana</i></td>
-        <td>PROJECT1</td>
-        <td>Sample3</td>
-        <td>cold</td>
-        <td>1</td>
-        <td>6h</td>
-        <td>LRT</td>
-        <td><code>~ Treatment + Time + Treatment:Time</code></td>
-        <td><code>~ Treatment + Time</code></td>
-      </tr>
-      <tr>
-        <td>1</td>
-        <td><i>Arabidopsis thaliana</i></td>
-        <td>PROJECT1</td>
-        <td>Sample4</td>
-        <td>cold</td>
-        <td>2</td>
-        <td>6h</td>
-        <td>LRT</td>
-        <td><code>~ Treatment + Time + Treatment:Time</code></td>
-        <td><code>~ Treatment + Time</code></td>
-      </tr>
-      <tr>
-        <td>1</td>
-        <td><i>Arabidopsis thaliana</i></td>
-        <td>PROJECT1</td>
-        <td>Sample5</td>
-        <td>cold</td>
-        <td>3</td>
-        <td>12h</td>
-        <td>LRT</td>
-        <td><code>~ Treatment + Time + Treatment:Time</code></td>
-        <td><code>~ Treatment + Time</code></td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-
-### Handling Batch Effects
-
-In many experiments, technical or biological factors unrelated to the experimental conditions—such as sequencing run, library preparation batch, lab technician, or sample source—can introduce systematic differences in the measured expression values. These unwanted variations are collectively referred to as **batch effects**. If not accounted for, batch effects can obscure true biological signals, create false positives or negatives, and lead to incorrect conclusions. Correcting for batch effects ensures that observed differential expression truly reflects the factor(s) of interest rather than technical or confounding variability.
-
-In the pipeline, batch effects can be modeled by including covariates in the design formula. Users simply add columns representing the batch or other confounding variables to the metadata table, and include them in the `Design` formula. DESeq2 then accounts for these variables when estimating expression changes, effectively removing unwanted variability.
-
-The following example demonstrates how to incorporate a `Batch` variable into the design formula to correct for batch effects while testing for differential expression between treatments:
-
-- **Design formula**: `~ Batch + Treatment`  
-- **Test type**: Wald  
-- **Baseline**: Treatment = None  
-
-#### Metadata Table Example
-
-<div class="long-table-container">
-  <table class="long-table">
-    <thead>
-      <tr>
-        <th>Group</th>
-        <th>Species</th>
-        <th>Project</th>
-        <th>Run</th>
-        <th>Treatment</th>
-        <th>Replicate</th>
         <th>Level</th>
         <th>Time</th>
         <th>Cultivar</th>
@@ -1323,19 +1364,19 @@ The following example demonstrates how to incorporate a `Batch` variable into th
         <td><i>Arabidopsis thaliana</i></td>
         <td>PROJECT1</td>
         <td>Sample1</td>
-        <td>cold</td>
+        <td>None</td>
         <td>1</td>
         <td>L.0</td>
-        <td>12h</td>
+        <td>0h</td>
         <td>CV.0</td>
         <td>leaves</td>
         <td>D.0</td>
         <td>G.0</td>
-        <td>1</td>
-        <td>Wald</td>
-        <td><code>~ Batch + Treatment</code></td>
-        <td><code>Treatment(None)</code></td>
-        <td>DR.0</td>
+        <td>B.0</td>
+        <td>LRT</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td><code>~ Treatment + Time</code></td>
         <td>CT.0</td>
       </tr>
       <tr>
@@ -1343,6 +1384,206 @@ The following example demonstrates how to incorporate a `Batch` variable into th
         <td><i>Arabidopsis thaliana</i></td>
         <td>PROJECT1</td>
         <td>Sample2</td>
+        <td>None</td>
+        <td>2</td>
+        <td>L.0</td>
+        <td>0h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>LRT</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td><code>~ Treatment + Time</code></td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample3</td>
+        <td>cold</td>
+        <td>1</td>
+        <td>L.0</td>
+        <td>0h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>LRT</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td><code>~ Treatment + Time</code></td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample4</td>
+        <td>cold</td>
+        <td>2</td>
+        <td>L.0</td>
+        <td>0h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>LRT</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td><code>~ Treatment + Time</code></td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample5</td>
+        <td>None</td>
+        <td>1</td>
+        <td>L.0</td>
+        <td>6h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>LRT</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td><code>~ Treatment + Time</code></td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample6</td>
+        <td>None</td>
+        <td>2</td>
+        <td>L.0</td>
+        <td>6h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>LRT</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td><code>~ Treatment + Time</code></td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample7</td>
+        <td>cold</td>
+        <td>1</td>
+        <td>L.0</td>
+        <td>6h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>LRT</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td><code>~ Treatment + Time</code></td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample8</td>
+        <td>cold</td>
+        <td>2</td>
+        <td>L.0</td>
+        <td>6h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>LRT</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td><code>~ Treatment + Time</code></td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample9</td>
+        <td>None</td>
+        <td>1</td>
+        <td>L.0</td>
+        <td>12h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>LRT</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td><code>~ Treatment + Time</code></td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample10</td>
+        <td>None</td>
+        <td>2</td>
+        <td>L.0</td>
+        <td>12h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>LRT</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td><code>~ Treatment + Time</code></td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample11</td>
+        <td>cold</td>
+        <td>1</td>
+        <td>L.0</td>
+        <td>12h</td>
+        <td>CV.0</td>
+        <td>leaves</td>
+        <td>D.0</td>
+        <td>G.0</td>
+        <td>B.0</td>
+        <td>LRT</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td><code>~ Treatment + Time</code></td>
+        <td>CT.0</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><i>Arabidopsis thaliana</i></td>
+        <td>PROJECT1</td>
+        <td>Sample12</td>
         <td>cold</td>
         <td>2</td>
         <td>L.0</td>
@@ -1351,51 +1592,11 @@ The following example demonstrates how to incorporate a `Batch` variable into th
         <td>leaves</td>
         <td>D.0</td>
         <td>G.0</td>
-        <td>2</td>
-        <td>Wald</td>
-        <td><code>~ Batch + Treatment</code></td>
-        <td><code>Treatment(None)</code></td>
-        <td>DR.0</td>
-        <td>CT.0</td>
-      </tr>
-      <tr>
-        <td>1</td>
-        <td><i>Arabidopsis thaliana</i></td>
-        <td>PROJECT1</td>
-        <td>Sample3</td>
-        <td>None</td>
-        <td>1</td>
-        <td>L.0</td>
-        <td>0h</td>
-        <td>CV.0</td>
-        <td>leaves</td>
-        <td>D.0</td>
-        <td>G.0</td>
-        <td>1</td>
-        <td>Wald</td>
-        <td><code>~ Batch + Treatment</code></td>
-        <td><code>Treatment(None)</code></td>
-        <td>DR.0</td>
-        <td>CT.0</td>
-      </tr>
-      <tr>
-        <td>1</td>
-        <td><i>Arabidopsis thaliana</i></td>
-        <td>PROJECT1</td>
-        <td>Sample4</td>
-        <td>None</td>
-        <td>2</td>
-        <td>L.0</td>
-        <td>0h</td>
-        <td>CV.0</td>
-        <td>leaves</td>
-        <td>D.0</td>
-        <td>G.0</td>
-        <td>2</td>
-        <td>Wald</td>
-        <td><code>~ Batch + Treatment</code></td>
-        <td><code>Treatment(None)</code></td>
-        <td>DR.0</td>
+        <td>B.0</td>
+        <td>LRT</td>
+        <td><code>~ Treatment + Time + Treatment:Time</code></td>
+        <td><code>Treatment(None):Time(0h)</code></td>
+        <td><code>~ Treatment + Time</code></td>
         <td>CT.0</td>
       </tr>
     </tbody>

@@ -93,8 +93,8 @@ The system **follows the mirGFF3 standard for isomiR classification** ([Desvigne
 - **3′ end shifts (**`iso_3p`**)** – Result from alternative 3′ cleavage of the precursor. The 3′ end displacement is also annotated with `–` (upstream) or `+` (downstream). These shifts are generally well-tolerated and do not usually affect the seed region, but can influence miRNA stability or Argonaute loading. 
 
 - **Non-templated nucleotide additions (**`iso_add5p`**, **`iso_add3p`**)** – Nucleotides added post-transcriptionally that are **not encoded by the precursor sequence**.  
-  - **5′ non-templated additions (**`iso_add5p`**)** are extremely rare and may reflect sequencing artifacts; therefore, they are disabled by default (`five_add = 0`).  
-  - **3′ non-templated additions (`iso_add3p`)**, such as uridylation or adenylation, are more frequent and can modulate miRNA stability or activity. Only sequences passing abundance and genomic filtering are retained. By default, up to 3 non-templated nucleotides are allowed at the 3′ end (`three_add = 3`) to accommodate common biological modifications like adenylation or uridylation.
+  - **5′ non-templated additions (**`iso_add5p`**)** are extremely rare and may reflect sequencing artifacts; therefore, they are disabled by default (`--five_add`, default: `0`).  
+  - **3′ non-templated additions (`iso_add3p`)**, such as uridylation or adenylation, are more frequent and can modulate miRNA stability or activity. Only sequences passing abundance and genomic filtering are retained. By default, up to 3 non-templated nucleotides are allowed at the 3′ end (`--three_add`, default: `3`) to accommodate common biological modifications like adenylation or uridylation.
 
 - **Single-nucleotide variants (SNVs)** – Variants involving internal nucleotide substitutions, without changes at the miRNA ends. They may originate from RNA editing, transcription errors, or other post-transcriptional modifications. SNVs are further stratified by their position:  
   - **Seed region (**`iso_snv_seed`**)** – The isomiR carries a nucleotide change within the seed region, spanning positions 2 to 7 of the miRNA.  
@@ -103,18 +103,17 @@ The system **follows the mirGFF3 standard for isomiR classification** ([Desvigne
   - **Central supplementary region (**`iso_snv_central_supp`**)** – The change falls within nucleotides 13 to 17, corresponding to the supplementary region of the miRNA.  
   - **Other positions (**`iso_snv`**)** – Variations occurring outside the above regions, including nucleotide 1 and positions 18 to the miRNA end.
 
-In practice, sequences are considered valid isomiRs and then classified only if they fall within user-defined thresholds for deviations from the reference sequence. These thresholds can be configured through **Nextflow pipeline parameters**. For example, **internal substitutions** are restricted to at most one by default (`substitutions = 1`), balancing sensitivity with specificity. **5′ non-templated additions are disabled (`five_add = 0`)**, since these variants lack a known biogenesis mechanism and are generally considered sequencing or alignment artifacts. In contrast, up to **3 non-templated nucleotides are permitted at the 3′ end (`three_add = 3`)**, reflecting the biological prevalence of 3′ tailing events such as adenylation or uridylation. Finally, the **total number of modifications** across both ends is capped (`ends_modification = 4`), ensuring that sequences with excessive alterations are excluded to minimize false positives.
-
+In practice, sequences are considered valid isomiRs and then classified only if they fall within user-defined thresholds for deviations from the reference sequence. These thresholds can be configured through **Nextflow pipeline parameters**. For example, **internal substitutions** are restricted to at most one by default (`--substitutions`, default: `1`), balancing sensitivity with specificity. **5′ non-templated additions are disabled (`--five_add`, default: `0`)**, since these variants lack a known biogenesis mechanism and are generally considered sequencing or alignment artifacts. In contrast, up to **3 non-templated nucleotides are permitted at the 3′ end (`--three_add`, default: `3`)**, reflecting the biological prevalence of 3′ tailing events such as adenylation or uridylation. Finally, the **total number of modifications** across both ends is capped (`--ends_modification `, default: `4`), ensuring that sequences with excessive alterations are excluded to minimize false positives.
 
 ## Abundance filtering
 
-After variant classification, the pipeline applies **abundance filtering** to retain only **high-confidence isomiRs**. This step is essential to exclude sequences likely arising from sequencing noise or technical artifacts. The filtering procedure evaluates isomiRs based on **one of these metrics**:
+After variant classification, the pipeline applies **abundance filtering** to retain only **high-confidence isomiRs** (reference/canonical miRNAs are never filtered). This step is essential to exclude sequences likely arising from sequencing noise or technical artifacts. The filtering procedure evaluates isomiRs based on **one of these metrics**:
 
 - **Reads Per Million (RPM)** (`--min_rpm_filt`) – Absolute expression normalized to sequencing depth. This threshold filters out sequences with very low read counts.
 
 - **Relative abundance** (`--min_relative_abundance_filt`) – Proportion of the isomiR’s RPM relative to the RPM of its canonical miRNA within the same sample. This metric filters sequences that contribute minimally to the canonical miRNA population, helping remove potential sequencing errors even when the absolute read count is high.
  
-Both thresholds can be configured to apply **across a minimum number of samples** (`min_samples_filt`, default: 2), ensuring that only consistently expressed isomiRs are considered for downstream analyses. Once an isomiR passes the filter in at least this minimum number of libraries, it is considered valid across all libraries for that species, under the assumption that a sequence observed as real in one library is unlikely to be a sequencing artifact in other libraries.
+Both thresholds can be configured to apply **across a minimum number of samples** (`--min_samples_filt`, default: 2), ensuring that only consistently expressed isomiRs are considered for downstream analyses. Once an isomiR passes the filter in at least this minimum number of libraries, it is considered valid across all libraries for that species, under the assumption that a sequence observed as real in one library is unlikely to be a sequencing artifact in other libraries.
 
 :::info
 By default, the pipeline applies **relative abundance filtering** with a threshold of `0.01`. Filtering by relative abundance is supported by simulation studies demonstrating that this strategy effectively removes false-positive isomiRs originating from sequencing errors, even for highly expressed canonical miRNAs. See [Sand et al., 2025](https://doi.org/10.1007/s00125-025-06397-4). In these simulations, synthetic reads of canonical miRNAs were generated with low-probability sequencing errors. The relative abundance of each resulting erroneous variant was calculated as the proportion of reads belonging to that variant relative to the total reads of the canonical miRNA. Most sequencing-error-derived variants had extremely low relative abundance (`<1%`), allowing the application of a threshold to reliably distinguish true biological isomiRs from technical artifacts, even for miRNAs with very high expression levels.
@@ -141,7 +140,7 @@ By combining DEA outcomes with detailed annotation, the workflow provides a biol
 Only sequences that are **significantly differentially expressed** are included in the output tables.
 :::
 
-# References
+## References
 
 Desvignes, T. et al. (2020). *Unification of miRNA and isomiR research: the mirGFF3 format and the mirtop API*. Bioinformatics, 36(3), 698–703. [https://doi.org/10.1093/bioinformatics/btz675](https://doi.org/10.1093/bioinformatics/btz675)  
 

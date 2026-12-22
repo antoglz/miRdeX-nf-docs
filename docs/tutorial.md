@@ -17,17 +17,17 @@ In this demonstration, we use a small dataset obtained from the Sequence Read Ar
 
 Imagine you are a plant biologist working on tomatoes (*Solanum lycopersicum*) — a crop that plays a vital role in global agriculture. One morning, while having coffee and scrolling through the news, you see yet another headline:
 
-> "Tomato mosaic virus (TOMV) outbreaks threaten tomato crops worldwide.”
+> "Tomato mosaic virus (TOMV) outbreaks threaten tomato crops worldwide"
 
 You recognize the name immediately. TOMV is a viral pathogen of importance in plant pathology: persistent and capable of significantly reducing crop yields. Farmers see the symptoms. Researchers observe the molecular battle happening beneath the surface.
 
-As a scientist fascinated by **microRNAs**, you know how remarkable these molecules are. Tiny, elegant regulators that shape the plant’s response to stress — drought, salinity, pathogens… you name it. They’re fast, sensitive, and often make excellent **biomarkers** or even targets **for crop improvement**. So a scientific curiosity starts forming in your mind:
+As a scientist fascinated by **microRNAs**, you know how remarkable these molecules are. Tiny, elegant regulators that shape the plant’s response to stress — drought, salinity, pathogens… you name it. They’re fast, sensitive, and often make excellent **biomarkers** or even **targets for crop improvement**. So a scientific curiosity starts forming in your mind:
 
 > "Do tomato plants adjust their miRNA expression when facing TOMV? And if so, which miRNAs are involved in the defense response?"
 
 You decide to look for answers in real sequencing data.
 
-In this tutorial, we’ll recreate that biological journey using a real experiment. You select a study from the SRA project [PRJNA439162](https://www.ncbi.nlm.nih.gov/bioproject/?term=PRJNA439162), which investigates the functional role of tomato DCL2b in plant development and defense against viruses. Although the focus of the study is on the role of DCL2b in small RNA biosynthesis and defense against TOMV, we’ll use part of their dataset to address our own question. This experiment involves *Solanum lycopersicum* (Alisa-Craig cultivar) plants that were infected with TOMV and compared to mock-treated healthy controls.
+In this tutorial, we’ll recreate that biological journey using a real experiment. You select a study from the SRA project [PRJNA439162](https://www.ncbi.nlm.nih.gov/bioproject/?term=PRJNA439162), which investigates the functional role of tomato DCL2b in plant development and defense against viruses. Although the focus of the study is on the role of DCL2b in small RNA biosynthesis and defense against TOMV, we’ll use part of their dataset to address our own question. This experiment involves *Solanum lycopersicum* (Ailsa Craig cultivar) plants that were infected with TOMV and compared to mock-treated healthy controls.
 
 You can imagine the setup:
 
@@ -104,7 +104,7 @@ Depending on your situation, you might be in one of two scenarios:
   
 miRdeX-nf is designed to handle both, and even to mix them in the same run — for example, when you’re combining your own data with public datasets.
 
-In this tutorial, we will prepare the inputs for the **six tomato samples** PRJNA439162, but the same logic applies to any dataset you work with.
+In this tutorial, we will prepare the inputs for the **six tomato samples** from PRJNA439162, but the same logic applies to any dataset you work with.
 
 ### Input option A: starting from FASTQ files
 
@@ -182,7 +182,7 @@ This file is **essential** for downstream differential expression analysis becau
 - the **replicate structure**
 - the **experimental variables** to model (e.g., Treatment, Time, Batch)
 - the **design formula** and **contrast** to test
-- …and other descriptors relevant to differential expression analysis
+- ... and other descriptors relevant to differential expression analysis
 
 For this tutorial, the metadata for the selected tomato samples is stored in:
 
@@ -243,7 +243,7 @@ Below is the metadata file used to annotate the experimental design of the selec
         <td>1</td>
         <td>L.0</td>
         <td>T.0</td>
-        <td>alisa-craig</td>
+        <td>ailsa-craig</td>
         <td>leaves</td>
         <td>D.0</td>
         <td>G.0</td>
@@ -263,7 +263,7 @@ Below is the metadata file used to annotate the experimental design of the selec
         <td>2</td>
         <td>L.0</td>
         <td>T.0</td>
-        <td>alisa-craig</td>
+        <td>ailsa-craig</td>
         <td>leaves</td>
         <td>D.0</td>
         <td>G.0</td>
@@ -283,7 +283,7 @@ Below is the metadata file used to annotate the experimental design of the selec
         <td>3</td>
         <td>L.0</td>
         <td>T.0</td>
-        <td>alisa-craig</td>
+        <td>ailsa-craig</td>
         <td>leaves</td>
         <td>D.0</td>
         <td>G.0</td>
@@ -303,7 +303,7 @@ Below is the metadata file used to annotate the experimental design of the selec
         <td>1</td>
         <td>L.0</td>
         <td>T.0</td>
-        <td>alisa-craig</td>
+        <td>ailsa-craig</td>
         <td>leaves</td>
         <td>D.0</td>
         <td>G.0</td>
@@ -323,7 +323,7 @@ Below is the metadata file used to annotate the experimental design of the selec
         <td>2</td>
         <td>L.0</td>
         <td>T.0</td>
-        <td>alisa-craig</td>
+        <td>ailsa-craig</td>
         <td>leaves</td>
         <td>D.0</td>
         <td>G.0</td>
@@ -343,7 +343,7 @@ Below is the metadata file used to annotate the experimental design of the selec
         <td>3</td>
         <td>L.0</td>
         <td>T.0</td>
-        <td>alisa-craig</td>
+        <td>ailsa-craig</td>
         <td>leaves</td>
         <td>D.0</td>
         <td>G.0</td>
@@ -472,7 +472,7 @@ The `samplesheet.csv` file must contain the following columns:
     </tr>
     <tr>
       <td><code>Genome</code></td>
-      <td>Path to the genome FASTA (required when annotating isomiRs or genome-based filtering).</td>
+      <td>Path to the genome FASTA (required when annotating isomiRs or performing genome-based filtering).</td>
     </tr>
     <tr>
       <td><code>Group</code></td>
@@ -732,9 +732,9 @@ executor >  local (14)
 
 Each line corresponds to a module of the pipeline:
 
-- the prefix (e.g., QC:FASTQC_RAW) identifies the step being executed.
-- the counter shows how many tasks have finished (e.g., “5 of 6”).
-- the symbol reflects the status:
+- The prefix (e.g., QUALITY_CONTROL_RAW:FASTQC) identifies the step being executed.
+- The counter shows how many tasks have finished (e.g., “5 of 6”).
+- The symbol reflects the status:
   - ✔ completed
   - ✘ failed
 
@@ -834,7 +834,7 @@ executor >  local (182)
 [ce/2dbc1a] process > MAIN_MIRDEX:MIRDEX:CONCAT_FILTER_UNIQUE_GFF3 (PRJNA439162_1)                                                                          [100%] 1 of 1 ✔
 [ea/4f4221] process > MAIN_MIRDEX:MIRDEX:ANNOTATE_DEA_RESULTS (PRJNA439162_1_0)                                                                             [100%] 1 of 1 ✔
 
-Completed at: 27-Nov-2025 18:42:00
+Completed at: 27-Nov-2026 18:42:00
 Duration    : 1h 2m 50s
 CPU hours   : 14.5
 Succeeded   : 182
@@ -878,7 +878,7 @@ Now that the pipeline has successfully completed, it’s time to dive into the b
 
 > *Which miRNAs respond to TOMV infection in tomato plants?*
 
-The differential expression analysis identified a total of **203 differentially expressed miRNAs** under the experimental conditions analyzed. These miRNAs are grouped into **43 distinct families**, reflecting significant diversity in the tomato plant's response to the virus. Looking at the table shown below, we can see that **64 of these miRNAs correspond to canonical miRNAs**, while **139 were identified as potential isomiRs**, which are sequence variants that may have slightly different functions compared to their canonical miRNA counterparts.
+The differential expression analysis identified a total of **203 differentially expressed miRNAs** under the experimental conditions analyzed. These miRNAs are grouped into **43 distinct families**, reflecting significant diversity in the tomato plant's response to the virus. Looking at the full results table (a fragment of which is shown below), we can see that **64 of these miRNAs correspond to canonical miRNAs**, while **139 were identified as potential isomiRs**, which are sequence variants that may have slightly different functions compared to their canonical miRNA counterparts.
 
 <div class="long-table-container">
   <table class="long-table">

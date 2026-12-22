@@ -20,6 +20,7 @@ the family’s most representative response, providing a quantitative summary
 that can be compared across conditions and species.
 
 By structuring results into uniform matrices, the pipeline enables:
+
 - **Pattern discovery** – Detecting families consistently activated or
 repressed under certain stresses, tissues, or developmental stages.
 - **Cross-comparison** – Directly comparing responses across projects or
@@ -30,3 +31,7 @@ heatmaps, or network-based analyses.
 Together, these outputs transform detailed DEA results into a global framework
 for interpreting the regulatory roles of miRNA families, bridging the gap
 between individual contrasts and large-scale biological insights.
+
+:::info
+This step is optional and is only executed when `--global_matrix` is enabled. Analysis group identifiers in the resulting matrices are encoded using the metadata columns specified via `--global_fields`.
+:::

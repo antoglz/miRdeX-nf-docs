@@ -11,9 +11,8 @@ sidebar_position: 1
 ![Metromap light](./img/mirdex_metromap.svg#light-mode-only)
 ![Metromap dark](./img/mirdex_metromap_dark.svg#dark-mode-only)
 
-
-1. Optional SRA data download (`prefetch` and `fasterq-dump`)
-2. Input data: SRA accessions, local FASTQ files, or precomputed count matrices
+1. Input data: SRA accessions, local FASTQ files, or precomputed count matrices
+2. Optional SRA data download (`prefetch` and `fasterq-dump`)
 3. Read preprocessing (FASTQ):
    - Adapter and quality trimming (`fastp`)
    - Quality control (`FastQC`, `MultiQC`)
@@ -42,7 +41,7 @@ sidebar_position: 1
 8. Global patterns of DE miRNAs
    - Generation of binary matrices indicating which miRNAs are differentially expressed across the analyzed conditions
    - Creation of log2FC matrices showing the direction and magnitude of expression changes
-   - Summary provided at both individual miRNA and miRNA family levels
+   - Summary provided at the miRNA family level
    - Designed to support global analysis and identification of shared or condition-specific expression patterns
 
 This section introduces the requirements for running **miRdeX-nf**, explains how to execute the pipeline, and provides an overview of the generated outputs.
@@ -107,12 +106,12 @@ outdir/
 ├── 00-Data_download                  # Raw FASTQ files downloaded from SRA or provided locally
 ├── 01-Trimming                       # Adapter- and quality-trimmed reads after preprocessing
 ├── 02-QC                             # Quality control results for raw and trimmed libraries
-│    ├── 01-Raw                       # QC results for unprocessed (raw) reads
-│    │    ├── 01-FastQC               # Per-library FastQC reports (raw reads)
-│    │    └── 02-MultiQC              # Aggregated MultiQC summary for raw reads
-│    └── 02-Trimmed                   # QC results for trimmed reads
-│         ├── 01-FastQC               # Per-library FastQC reports (trimmed reads)
-│         └── 02-MultiQC              # Aggregated MultiQC summary for trimmed reads
+│    ├── Raw                          # QC results for unprocessed (raw) reads
+│    │    ├── 01-Fastqc               # Per-library FastQC reports (raw reads)
+│    │    └── 02-Multiqc              # Aggregated MultiQC summary for raw reads
+│    └── Trimmed                      # QC results for trimmed reads
+│         ├── 01-Fastqc               # Per-library FastQC reports (trimmed reads)
+│         └── 02-Multiqc              # Aggregated MultiQC summary for trimmed reads
 ├── 03-Validation                     # Analysis group validation results
 ├── 04-Filtering                      # Removal of unwanted sequences and non-target species reads
 │    ├── 01-Database_filtering        # Reads removed by alignment to unwanted sequence databases
